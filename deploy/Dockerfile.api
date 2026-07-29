@@ -23,18 +23,49 @@ WORKDIR /build
 
 RUN pip install --upgrade pip
 
-# Install CPU-only torch via PyTorch index (~182 MB, same wheel as local dev).
+# Install CPU-only torch. The source differs per target architecture:
+#
+#   amd64 — the default PyPI wheel bundles CUDA (~2.5 GB), so we pull from the
+#           PyTorch CPU index, which serves torch 2.11.0+cpu (~182 MB). The
+#           `+cpu` local-version segment is what PEP 440 lets `==2.11.0` match.
+#   arm64 — download.pytorch.org/whl/cpu publishes NO aarch64 wheels; the plain
+#           PyPI wheel (torch-2.11.0-cp312-cp312-manylinux_2_28_aarch64.whl) is
+#           already the CPU build, so no special index is needed.
+#
+# Both arches are pinned to the same TORCH_VERSION so the multi-arch manifest
+# ships one torch version, not two.
+#
 # Must precede requirements-api.txt so sentence-transformers resolves the
 # already-installed torch rather than pulling the GPU variant (~2.5 GB).
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+ARG TARGETARCH
+ARG TORCH_VERSION=2.11.0
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) pip install "torch==${TORCH_VERSION}" \
+               --index-url https://download.pytorch.org/whl/cpu ;; \
+      arm64) pip install "torch==${TORCH_VERSION}" ;; \
+      *) echo "unsupported TARGETARCH='${TARGETARCH}'" >&2; exit 1 ;; \
+    esac; \
+    python -c "import torch; print('torch', torch.__version__)"
 
 # Install API-only production dependencies (excludes ingestion/dev packages).
 COPY requirements-api.txt ./
 RUN pip install -r requirements-api.txt
 
-# Pre-download sentence-transformers model so runtime is fully offline-capable
+# Pre-download the sentence-transformers model into HF_HOME so the runtime stage
+# can run fully offline (TRANSFORMERS_OFFLINE / HF_HUB_OFFLINE are set there, and
+# offline mode has no download fallback — a missing cache is a hard runtime
+# failure, not a slow first request).
+#
+# This runs inside the per-architecture builder stage, so each arch downloads its
+# own cache and the runtime COPY below never crosses an architecture boundary.
+# The weights themselves are arch-neutral safetensors; what must stay per-arch is
+# the surrounding site-packages, which is why the cache is baked here rather than
+# copied in from a prebuilt artifact.
 RUN python -c "from sentence_transformers import SentenceTransformer; \
-               SentenceTransformer('sentence-transformers/all-mpnet-base-v2')"
+               SentenceTransformer('sentence-transformers/all-mpnet-base-v2')" \
+    && test -d /opt/hf_cache \
+    && du -sh /opt/hf_cache
 
 ###############################################################################
 # Stage 2 — runtime: slim, non-root, only what the API needs
