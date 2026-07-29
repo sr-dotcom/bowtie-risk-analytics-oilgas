@@ -147,8 +147,13 @@ jobs:
           set -eux
           docker buildx imagetools inspect "${IMAGE}:${GITHUB_SHA}" --raw > manifest.json
           cat manifest.json
+          # Parse with jq rather than grep: `--raw` is pretty-printed, so the
+          # bytes are `"architecture": "amd64"` (with a space) and a naive
+          # substring match false-negatives on a perfectly good manifest.
           for arch in amd64 arm64; do
-            grep -q "\"architecture\":\"${arch}\"" manifest.json \
+            jq -e --arg a "${arch}" \
+              '[.manifests[].platform.architecture] | index($a) != null' \
+              manifest.json > /dev/null \
               || { echo "MISSING ${arch} in ${IMAGE}:${GITHUB_SHA}" >&2; exit 1; }
           done
           echo "OK: ${IMAGE} manifest contains amd64 + arm64"
