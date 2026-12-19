@@ -10,6 +10,7 @@ export default function ProvenanceStrip() {
   const incidents = getDenominatorValue('rag_corpus_incidents') as number
   const barriers = getDenominatorValue('rag_corpus_barriers') as number
   const trainingPairs = getDenominatorValue('m003_cascade_training_pair_rows') as number
+  const trainingReports = getDenominatorValue('m003_cascade_training_incidents') as number
   const aucMean = getDenominatorValue('cascade_model_cv_auc_mean') as number
   const aucStd = getDenominatorValue('cascade_model_cv_auc_std') as number
 
@@ -38,7 +39,7 @@ export default function ProvenanceStrip() {
       {/* Line 1 — predictions provenance (UI-CONTEXT.md §10) */}
       <div className="flex items-start justify-between gap-4">
         <span>
-          Predictions: XGBoost cascade · {trainingPairs} rows from {incidents} BSEE+CSB incidents
+          Predictions: XGBoost cascade · {trainingPairs} rows from {trainingReports} BSEE+CSB reports
           {' · '}5-fold CV AUC {aucDisplay}
           {!modelLoaded && (
             <span className="text-[#E74C3C] ml-2">⚠ model not loaded</span>
@@ -52,7 +53,7 @@ export default function ProvenanceStrip() {
 
       {/* Line 2 — evidence provenance (UI-CONTEXT.md §10) */}
       <div>
-        Evidence: hybrid RAG · {barriersDisplay} barriers · {incidents} incidents · 4-stage
+        Evidence: embedding search · {barriersDisplay} barriers · {incidents} incidents · 4-stage
         retrieval
         {!ragLoaded && (
           <span className="text-[#E74C3C] ml-2">⚠ RAG not loaded</span>

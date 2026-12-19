@@ -23,6 +23,12 @@ vi.mock('@/lib/api', async () => {
   return { ...actual, fetchAprioriRules: mockFetchAprioriRules, explain: mockExplain }
 })
 
+// No evidence by default; one test sets it to reach the "X of 156" sentence.
+const evidence = vi.hoisted(() => ({ current: null as unknown }))
+vi.mock('@/hooks/useExplainCascading', () => ({
+  useExplainCascading: () => ({ explanation: evidence.current, loading: false, error: null, narrativeUnavailable: false }),
+}))
+
 // Import component AFTER vi.mock so the mock is applied
 import DashboardView from '@/components/dashboard/DashboardView'
 
@@ -228,6 +234,22 @@ describe('DashboardView', () => {
   it('executive-summary tab shows assessment basis card', () => {
     renderDashboardWithBarrier()
     expect(screen.getByText('Assessment Basis')).toBeTruthy()
+  })
+
+  it('executive-summary tab gives 116 reports for training and 156 incidents for retrieval', () => {
+    evidence.current = { unique_incident_count: 2, evidence_snippets: [] }
+    const analyzed: Barrier = { ...BARRIER_WITH_ID, riskLevel: 'red', average_cascading_probability: 0.8 }
+    const { container } = render(
+      <BowtieProvider initialBarriers={[analyzed]}>
+        <DashboardView />
+      </BowtieProvider>,
+    )
+    evidence.current = null
+    const text = container.textContent
+    expect(text).toContain('similar barriers failed in 2 of 156 comparable incidents')
+    expect(text).toContain('116Cascade training corpus81 BSEE · 35 CSB')
+    expect(text).toContain('813Cascade training rowspaired from 530 barrier rows')
+    expect(text).toContain('trained on 116 BSEE+CSB Loss of Containment reports, 813 pair-feature training rows')
   })
 
   it('executive-summary tab shows scenario context component', () => {

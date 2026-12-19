@@ -1,4 +1,4 @@
-"""The README's numbers for the cascading model: training reports, baseline, split."""
+"""The README's and the dashboard's numbers for the cascading model: training reports, baseline, split."""
 
 import json
 from pathlib import Path
@@ -26,6 +26,16 @@ def test_readme_gives_the_training_reports(baseline):
     assert len(pairs) == 813
     assert pairs.groupby("agency")["incident_id"].nunique().to_dict() == {"BSEE": 81, "CSB": 35}
     assert "116 federal accident reports: 81 from BSEE and 35 from the CSB" in README
+
+
+def test_dashboard_registry_gives_the_training_reports(baseline):
+    """The dashboard reads the frontend copy of the registry, so the two copies must agree."""
+    pairs, _ = baseline
+    registry = json.loads(Path("configs/denominators.json").read_text(encoding="utf-8"))
+    assert registry == json.loads(Path("frontend/lib/denominators.json").read_text(encoding="utf-8"))
+    value = {d["key"]: d["value"] for d in registry["denominators"]}
+    assert value["m003_cascade_training_pair_rows"] == len(pairs)
+    assert value["m003_cascade_training_incidents"] == pairs["incident_id"].nunique()
 
 
 def test_readme_gives_the_baseline_score(baseline):

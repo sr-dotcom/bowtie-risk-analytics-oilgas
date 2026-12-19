@@ -26,8 +26,10 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-// M003 cascade scope — sourced from configs/denominators.json registry
-const CASCADE_INCIDENTS = getDenominatorValue('rag_corpus_incidents') as number        // 156
+// Retrieval corpus — sourced from configs/denominators.json registry
+const RAG_INCIDENTS = getDenominatorValue('rag_corpus_incidents') as number            // 156
+// M003 cascade scope — same registry. Training sees only 116 of those 156 reports.
+const CASCADE_REPORTS = getDenominatorValue('m003_cascade_training_incidents') as number         // 116
 const CASCADE_PARQUET_ROWS = getDenominatorValue('m003_cascade_current_parquet_rows') as number  // 530
 const CASCADE_PAIR_ROWS = getDenominatorValue('m003_cascade_training_pair_rows') as number       // 813
 const CASCADE_AUC_MEAN = getDenominatorValue('cascade_model_cv_auc_mean') as number    // 0.763
@@ -125,7 +127,7 @@ export default function DashboardView() {
               highRiskCount={highRiskCount}
               topBarrier={heroTopBarrier}
               similarIncidentsCount={explanation?.unique_incident_count ?? 0}
-              totalRetrievedIncidents={CASCADE_INCIDENTS}
+              totalRetrievedIncidents={RAG_INCIDENTS}
               hasAnalyzed={hasAnalyzed}
               shapTopFeatures={topBarrier?.top_reasons?.slice(0, 3) ?? []}
               evidenceSnippets={explanation?.evidence_snippets ?? []}
@@ -186,15 +188,16 @@ export default function DashboardView() {
                         <p className="text-xs text-[#6B7280]">Prevention / Mitigation</p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[#E8E8E8]">{CASCADE_INCIDENTS}</p>
+                        <p className="text-2xl font-bold text-[#E8E8E8]">{CASCADE_REPORTS}</p>
                         <p className="text-xs text-[#6B7280]">Cascade training corpus</p>
-                        {/* 113 BSEE + 19 CSB + 24 UNKNOWN — audit A2a agency split */}
-                        <p className="text-[10px] text-[#4B5563] mt-0.5">113 BSEE · 19 CSB · 24 UNK</p>
+                        {/* Agency split: printed by scripts/cascade_baseline.py */}
+                        <p className="text-[10px] text-[#4B5563] mt-0.5">81 BSEE · 35 CSB</p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[#E8E8E8]">{CASCADE_PARQUET_ROWS}</p>
+                        {/* 813, not 530: the 530 rows before pairing come from all 156 reports */}
+                        <p className="text-2xl font-bold text-[#E8E8E8]">{CASCADE_PAIR_ROWS}</p>
                         <p className="text-xs text-[#6B7280]">Cascade training rows</p>
-                        <p className="text-[10px] text-[#4B5563] mt-0.5">{CASCADE_PAIR_ROWS} pair-feature</p>
+                        <p className="text-[10px] text-[#4B5563] mt-0.5">paired from {CASCADE_PARQUET_ROWS} barrier rows</p>
                       </div>
                     </div>
                   </div>
@@ -213,7 +216,7 @@ export default function DashboardView() {
               <h3 className="text-sm font-semibold text-[#E8E8E8] mb-2">Assessment Basis</h3>
               <p className="text-sm text-[#9CA3AF] leading-relaxed">
                 M003 cascade pair-feature XGBoost model trained on{' '}
-                <span className="text-[#E8E8E8] font-medium">{CASCADE_INCIDENTS} BSEE+CSB Loss of Containment incidents</span>
+                <span className="text-[#E8E8E8] font-medium">{CASCADE_REPORTS} BSEE+CSB Loss of Containment reports</span>
                 {', '}
                 <span className="text-[#E8E8E8] font-medium">{CASCADE_PAIR_ROWS} pair-feature training rows</span>
                 {' '}({CASCADE_PARQUET_ROWS} single-barrier rows before pairing).

@@ -233,6 +233,7 @@ describe('RankedBarriers component', () => {
     expect(title).toContain('0.45')  // p60 threshold from risk_thresholds.json
     expect(title).toContain('0.70')  // p80 threshold from risk_thresholds.json
     expect(title).toContain('0.76')  // AUC mean from denominators.json
+    expect(title).toContain('trained on 116 BSEE+CSB reports (813 pair-feature rows)')
   })
 
   it('renders a data row for each analyzed barrier', async () => {

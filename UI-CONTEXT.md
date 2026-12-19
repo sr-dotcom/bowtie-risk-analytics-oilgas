@@ -1,4 +1,4 @@
-# UI-CONTEXT.md — Bowtie Risk Analytics Visual Standards (v2.4)
+# UI-CONTEXT.md — Bowtie Risk Analytics Visual Standards (v2.5)
 
 This document is the visual design source of truth for the Bowtie Risk Analytics dashboard. Every UI brief (T1–T4 and beyond) must read this file first. CCCLI references this when implementing components.
 
@@ -507,32 +507,31 @@ A persistent small strip showing model and data lineage. Builds Fidel-credibilit
 
 Line 1 (predictions provenance):
 ```
-Predictions: XGBoost cascade · 813 rows from 156 BSEE+CSB incidents · 5-fold CV AUC 0.76 ± 0.07
+Predictions: XGBoost cascade · 813 rows from 116 BSEE+CSB reports · 5-fold CV AUC 0.76 ± 0.07
 ```
 
 Line 2 (evidence provenance):
 ```
-Evidence: hybrid RAG · 1,161 barriers · 156 incidents · 4-stage retrieval
+Evidence: embedding search · 1,161 barriers · 156 incidents · 4-stage retrieval
 ```
 
 ### Source-agency distribution (factual reference, not displayed in chrome)
 
-Of the 156 incidents the model knows about: **113 are from BSEE** (Bureau of Safety and Environmental Enforcement, US offshore oil and gas), **43 are from CSB** (US Chemical Safety Board, onshore process incidents). The dashboard does not display this split inline (would clutter the strip), but it is available in the model card detail view.
+Of the 116 reports the model was trained on: **81 are from BSEE** (Bureau of Safety and Environmental Enforcement, US offshore oil and gas), **35 are from CSB** (US Chemical Safety Board, onshore process incidents). The strip does not display this split (it would clutter the line), but the Analysis Overview card does.
 
 ### Source of truth for the numbers
 
 These numbers are NOT placeholder text. They come from real artifacts on disk:
 
 - **Model training rows (813)** → `data/models/artifacts/xgb_cascade_y_fail_metadata.json` field `training_rows`
-- **Unique incidents (156)** → `data/processed/cascading_training.parquet` unique `incident_id` count (matches RAG corpus)
 - **Model AUC (0.76 ± 0.07)** → same metadata file, `cv_scores.mean` and `cv_scores.std`
-- **Source agencies + counts (BSEE 113 / CSB 43)** → `data/models/cascading_input/barrier_model_dataset_base_v3.csv` field `source_agency` grouped by `incident_id`
+- **Training reports (116: BSEE 81 / CSB 35)** → `python scripts/cascade_baseline.py` builds the training pairs from `data/models/cascading_input/barrier_model_dataset_base_v3.csv` and prints these counts
 - **RAG barrier corpus (1,161)** → `data/rag/v2/datasets/barrier_documents.csv` row count
 - **RAG incident corpus (156)** → `data/rag/v2/datasets/incident_documents.csv` row count
 
-### Important: parquet is newer than model
+### Important: 530 rows before pairing, 813 after
 
-The latest `cascading_training.parquet` has 530 rows (after dedup/filtering done after model training). The model itself was trained on the 813-row snapshot referenced in its metadata. **Always cite the model metadata for "what the model was trained on" — not the latest parquet.** If the model is retrained, both will realign.
+`cascading_training.parquet` has 530 rows, one per barrier, from 156 reports. Training joins the barriers of one report into pairs and keeps a pair only if its conditioning barrier failed. This gives 813 rows from 116 reports; the other 40 reports have a single barrier or no failed barrier. **Always cite the pairs (813 rows, 116 reports) for "what the model was trained on" — not the parquet.**
 
 ---
 
@@ -659,3 +658,4 @@ Workflow per brief:
 - v2.2: closed 13 gaps from v2.1 red-team — verified all data-truth numbers against disk artifacts; resolved 530-vs-813 row discrepancy (model metadata is the truth, not latest parquet); documented BSEE 113 / CSB 43 incident split; resolved D006-vs-cascade-metadata threshold conflict (D006 wins by code, metadata field unused); added viewport sizing rules with sidebar auto-collapse on drill-down; added S05b changes grandfathering; fixed K001 cross-doc coupling; explicitly scoped Tailwind allowlist to chip-style elements only (standalone text-color utilities go through tokens)
 - v2.3: T1 soul pass execution — added expanded row panel pattern, model/variant KPI card rule (one accent family), dial/gauge indicator pattern (no alpha overlays on large elements), status dot pattern, disabled state opacity clarification. Swap map holes from v2.2 brief resolved inline during T1 execution.
 - v2.4: T2a ships template-path narrative hero. §9 amended with T2a/T2b composition split — template always-on, Haiku synthesis behind opt-in button (T2b).
+- v2.5: factual corrections to §10 — the model was trained on 116 reports (BSEE 81 / CSB 35), not 156 incidents, and the 813 training rows come from the same data as the 530-row parquet, not from an older snapshot (corrects v2.2). Line 2 says "embedding search", because `src/rag/retriever.py` searches two embedding indexes and has no keyword search

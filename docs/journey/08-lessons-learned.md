@@ -18,13 +18,15 @@ Chapter 3's cascade pivot came from domain expert review comments (Fidel Comment
 
 The lesson is not that domain experts matter. Formal review and pre-demo testing are structurally different evaluation modes than building: they access failure states the building team cannot manufacture for itself. The project's correct response was to treat those perspectives as architectural inputs, not commentary on completed work.
 
-## Pre-declared protocols help most when results are far from the boundary
+## A decision rule should come before the first score
 
-The y_hf_fail protocol held. The question is under what conditions.
+y_hf_fail was dropped by a written rule. That rule was weaker than it looks, for two reasons: its timing and its wording.
 
-D016 pre-declared three production branches before measurement. D019 tightened them to strict total-ordering. The measured AUC — 0.556, with one fold at 0.401 — activated Branch C without ambiguity: the result cleared no threshold, the consequence followed automatically, and no post-hoc judgment was required. That is real discipline: declaring the logic before the result, then applying it.
+The timing: the first score was AUC 0.556, with one fold at 0.401. D016 gives that score as its reason, so the three production branches came after it. They were set for a follow-up test that added PIF features (D018).
 
-What the y_hf_fail case did not test is the harder version. A result at 0.59 or 0.61 — close enough to the 0.60 floor that measurement uncertainty matters — requires the same discipline but at substantially higher cost. Pre-declared thresholds are easiest to honor when the result makes it easy. The lesson from Chapter 3 is humbler than "the protocol worked": it is that the protocol was tested under favorable conditions, and the favorable conditions did most of the work.
+The wording: in D016, a mean AUC of 0.60 to 0.70 was enough for Branch B, which shows the model as a risk tier. That wording also left some results without a branch. D019 gives this gap as its reason, and made the rule a strict total-ordering in which Branch B also needs every fold at 0.55 or above. The best variant in the follow-up test had a mean AUC of 0.680, but one fold scored 0.495. That is Branch B in D016 and Branch C in D019, so the second wording decided the outcome. The script that ran the test already used the second wording, but the record does not show whether it was written before the scores were first seen.
+
+The lesson from Chapter 3 is humbler than "the protocol worked": write the rule before the first score, check that it covers every result, and commit it before the test runs.
 
 ## Constraint-driven engineering choices are local truths
 
@@ -54,11 +56,11 @@ This is not a critique of the project. It is naming an unstated maintenance depe
 
 ## What this chapter buys and what it doesn't
 
-Five lessons are now on record. External evaluation modes — formal review, pre-demo verification — surfaced architecture changes that months of internal iteration had not. Pre-declared branch logic held when the result was unambiguous; the harder test, a result near the threshold, remains untested. Constraint-driven choices are local truths, scoped to the operating conditions of this practicum; none transfers without verifying that the underlying constraint holds. Documentation accuracy is a function of grounding methodology, not care or effort: source-first drafting found errors that memory-based documentation had carried silently. Domain expertise shaped the system through review; the expertise itself was not encoded, leaving maintenance decisions that the decision register describes but the code cannot enforce.
+Five lessons are now on record. External evaluation modes — formal review, pre-demo verification — surfaced architecture changes that months of internal iteration had not. The rule that dropped y_hf_fail came after that model's first score, and its second wording decided the outcome; a rule should be written and committed before the test it judges. Constraint-driven choices are local truths, scoped to the operating conditions of this practicum; none transfers without verifying that the underlying constraint holds. Documentation accuracy is a function of grounding methodology, not care or effort: source-first drafting found errors that memory-based documentation had carried silently. Domain expertise shaped the system through review; the expertise itself was not encoded, leaving maintenance decisions that the decision register describes but the code cannot enforce.
 
 **What this chapter buys**
 - External evaluation modes catch failure states the building team cannot manufacture
-- Pre-declared protocols held under unambiguous results; borderline cases untested
+- A decision rule should come before the first score and cover every result; the y_hf_fail rule came after it
 - Constraint-driven engineering choices are local truths, not universal recommendations
 - Documentation accuracy is a function of grounding methodology
 - Domain expertise is applied through review; the system carries outcomes, not expertise

@@ -132,13 +132,13 @@ Fidel Ilizastigui Perez (process safety professional, Todus Advisors) reviewed t
 
 ### 4.3 `y_hf_fail` secondary target dropped from production
 
-Per `DECISIONS.md` D016 Branch C: the human-factors-conditioned cascade model produced GroupKFold AUC 0.556 ± 0.118 with one fold at 0.401. Below the pre-registered 0.60 floor. The model artifacts remain on disk for M004+ reference but are not surfaced via the API or UI.
+The human-factors-conditioned cascade model produced GroupKFold AUC 0.556 ± 0.118 with one fold at 0.401. After that score, D016 set a branch rule for a follow-up test with PIF features, and D019 made it stricter. The best variant in that test had a mean AUC of 0.680, but one fold scored 0.495, below the 0.55 floor of Branch B in D019. That activated Branch C (`DECISIONS.md`). The model artifacts remain on disk for M004+ reference but are not surfaced via the API or UI.
 
 Root cause is sample-size ceiling (56/156 incidents carry HF positives), not feature engineering. Not recoverable at current corpus volume. Re-attempt only if corpus grows materially (e.g., adding PHMSA + TSB at full barrier-level detail).
 
 ### 4.4 `y_fail` model honest performance bounds
 
-Cascade `y_fail_target` GroupKFold AUC: 0.763 ± 0.066. The fold-4 floor is 0.651 — that is the honest worst-case generalization figure, not a reason to retrain. Pre-registered branch logic (D016/D019) has been tested under unambiguous results only; borderline cases (e.g., a 0.59 vs 0.60 threshold call) have not been encountered in practice. Discipline is easier under favorable results.
+Cascade `y_fail_target` GroupKFold AUC: 0.763 ± 0.066. The fold-4 floor is 0.651 — that is the honest worst-case generalization figure, not a reason to retrain. The branch rule for `y_hf_fail` (D016/D019) was set after that model's first score, and its second wording decided the outcome. `docs/journey/08-lessons-learned.md` describes its limits.
 
 ### 4.5 Domain expertise is applied through review, not embodied in code
 
