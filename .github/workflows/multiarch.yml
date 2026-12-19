@@ -11,7 +11,6 @@ name: Multi-arch build
 on:
   push:
     branches:
-      - arm64-migration
       - main
   workflow_dispatch: {}
 
@@ -129,14 +128,12 @@ jobs:
         run: |
           set -eux
           ls -1
-          # :latest is gated to main. The migration branch publishes :<sha> plus a
-          # :migration pointer, so the tag the home stack pulls from is never moved
-          # before cutover. Mission B deploys by immutable digest regardless.
+          # :latest belongs to the newest commit on main. An older build (two quick
+          # merges, or an old run started again) gets its :<sha> tag only.
           TAGS="-t ${IMAGE}:${GITHUB_SHA}"
-          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+          newest=$(git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main)
+          if [ "${newest%%[[:space:]]*}" = "${GITHUB_SHA}" ]; then
             TAGS="${TAGS} -t ${IMAGE}:latest"
-          else
-            TAGS="${TAGS} -t ${IMAGE}:migration"
           fi
           docker buildx imagetools create ${TAGS} \
             $(printf "${IMAGE}@sha256:%s " *)
