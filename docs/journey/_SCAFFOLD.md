@@ -19,7 +19,7 @@ verdicts are locked into this scaffold. Phase 3b authoring begins from this stat
 | Q5 | BOWTIE_DIAGRAM_SPEC.md current? | File does not exist. Drop reference. Cite BowtieSVG.tsx + feat(diagram) commit history directly |
 | Q6 | deploy.yml — what does it do? | Verified: GHA builds + pushes to ghcr.io + fires webhook. Webhook is production trigger. SSH is manual fallback. continue-on-error: true is residual flag |
 | Q7 | Chapter order preference | Current order (Ch 3 cascade before Ch 5 RAG) confirmed. No reorder |
-| Q8 | D012 in lessons-learned | Skip D012 publicly. Chapter 8 focuses on engineering substance (D008 cascade pivot, D016 Branch C, RAG miss rate, LOC scope). D012 stays internal in DECISIONS.md |
+| Q8 | Focus of lessons-learned | Chapter 8 focuses on engineering substance (D008 cascade pivot, D016 Branch C, RAG miss rate, LOC scope) |
 
 ---
 

@@ -9,7 +9,7 @@ This document describes the deployment topologies for Bowtie Risk Analytics at h
 | Topology | Entry point | nginx | Ports | Status |
 |---|---|---|---|---|
 | **T1** — three-service Compose | `docker compose up` | `nginx/nginx.conf` (container) | host:80 | Local dev / self-hosted |
-| **T2** — single-container | `docker compose -f deploy/docker-compose.server.yml up` | `deploy/nginx.conf` (inside container) | host:8080 | Server bootstrap reference |
+| **T2** — single-container | `docker compose -f deploy/docker-compose.server.yml up` | `deploy/nginx.conf` (inside container) | host:8080 | Not maintained |
 | **T3** — Cloudflare Tunnel | Per-service containers + Cloudflare routing | None | internal | Live demo (`bowtie.gnsr.dev`) |
 
 ---
@@ -29,7 +29,9 @@ docker compose up --build   # starts api:8000 + frontend:3000 + nginx:80
 
 ---
 
-## T2 — Single-container (server bootstrap reference)
+## T2 — Single-container (not maintained)
+
+> Not maintained since April 2026. The root `Dockerfile` copies a folder that is not in this repository (`data/evaluation/rag_workspace/`), so it does not build from a fresh clone, and its image is not public. Use T1.
 
 ```bash
 docker compose -f deploy/docker-compose.server.yml up -d
@@ -69,7 +71,7 @@ ssh gmk './deploy.sh'
 
 `deploy.sh` lives at `/opt/projects/bowtie-analytics/deploy.sh` on the GMK server. A copy is committed at `deploy/deploy.sh` for reference. It pulls the latest image, runs `docker compose up -d` (using the server's local `docker-compose.yml`), then polls `http://127.0.0.1:8100/health` up to five times to confirm the API is healthy.
 
-**Requirements:** SSH access to the GMK server. The live `.env` at `/opt/projects/bowtie-analytics/.env` (mode 600) holds the real `ANTHROPIC_API_KEY`.
+**Requirements:** SSH access to the GMK server, and a filled-in `.env` on it.
 
 ---
 
@@ -82,7 +84,7 @@ ssh gmk './deploy.sh'
 | `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-api` | `:latest` + `:<sha>` |
 | `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-frontend` | `:latest` + `:<sha>` |
 
-These are the T3 per-service images. The combined single-container image (T2) is not built by GHA — build it locally with `docker build -t bowtie .` from the repo root.
+These are the T3 per-service images. The combined single-container image (T2) is not maintained and not built by GHA.
 
 ---
 
@@ -181,7 +183,7 @@ Alternatively: a single `t3.small` EC2 instance (~$15/month) running the T2 sing
 | Oracle Ampere A1 server (T3 live demo) | **Current production** | Cloudflare Tunnel + per-service arm64 containers; updated by image digest |
 | GMK server | First production host | `ssh gmk './deploy.sh'` |
 | `docker compose up --build` (T1) | Working | Three-service stack; port 80; nginx in container |
-| `docker compose -f deploy/docker-compose.server.yml up` (T2) | Working | Single-container; port 8080; nginx inside container |
+| `docker compose -f deploy/docker-compose.server.yml up` (T2) | Not maintained | Does not build from a fresh clone |
 | AWS ECS / EKS | Suitable with minor work | See migration guide above |
 | Render / Railway / Fly.io | Suitable | FastAPI and Next.js are standard containerized services |
 

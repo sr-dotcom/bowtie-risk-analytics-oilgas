@@ -453,7 +453,7 @@ This is the only place in the doc where the layout *responds to* viewport width 
 
 ## 9. Narrative hero (T2 spec)
 
-The product's front door. Composed client-side from cascading predictions + RAG evidence. Three sentences max.
+The product's front door. Composed client-side from cascading predictions. Three sentences max.
 
 - Position: top of the dashboard canvas, above the KPI cards
 - Width: full width of canvas (minus 24px padding)

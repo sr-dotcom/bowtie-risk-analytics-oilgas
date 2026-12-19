@@ -104,6 +104,8 @@ evaluation artifacts), `python -m src.modeling.cascading.data_prep` (generates p
 
 - T2b: NarrativeHero identifies the top barrier by `.name` string when building the synthesis input. Switch to `control_id` as the stable identity key once the cascading API surfaces it in the `/predict-cascading` response shape.
 
+- T2b: the input pairs the weakest link with the reports found for the barrier that the user selected, and the prompt calls them "comparable incidents". Fix both before turning the flag on.
+
 - T2b/auth: endpoint rate-limiting deferred. Current protection is the `BOWTIE_API_KEY` header (one shared key). Add per-IP or per-key rate limiting (e.g. slowapi or Nginx upstream) in M004 before any public deployment.
 
 - UX: Executive Summary hero shows `barriers.length` (all barriers including the conditioning barrier), while Ranked Barriers correctly excludes the conditioning barrier from its list — causing "7 barriers" vs "6 of 6 barriers" on the same dashboard. Fix: pass `total_barriers = barriers.length - 1` (excluding conditioning) to the hero, or add a parenthetical "(+ 1 conditioning)" note. Defer to T5 polish.

@@ -74,17 +74,13 @@ By design — TreeExplainer cannot be safely serialized via joblib/pickle. Loade
 
 These are real-world deployment risks and configuration requirements that are not visible from the codebase alone.
 
-### 3.1 Webhook bearer token (project-lead operational note)
+### 3.1 Every deployment needs its own `.env`
 
-A bearer token used by `.github/workflows/deploy.yml:trigger-deploy` (since removed) was visible in CLI session output during initial deploy setup. The token was never committed to git history (verified via `git log -S` historical scan).
+The repository ships only `.env.example`. Copy it to `.env` and fill in your own values (`docs/DEPLOYMENT_ENV.md`).
 
-This is a project-lead operational concern for the legacy self-hosted deployment, not an action required of receivers. Receivers standing up their own infrastructure (AWS or otherwise) will use their own credentials and need not consider this token. The legacy server-side rotation is GNSR's to handle on the gnsr.dev hosting if/when relevant.
+### 3.2 The app runs without an Anthropic key
 
-
-### 3.2 Live `.env` is server-only
-
-The live `.env` (mode 600) on `/opt/projects/bowtie-analytics/.env` contains real `ANTHROPIC_API_KEY`. Only `.env.example` ships in the repo. Replicating production requires populating `.env` from the example template with valid keys.
-
+Only `/narrative-synthesis` needs `ANTHROPIC_API_KEY`. Without the key that endpoint returns 503 and everything else works. The page calls it only when `NEXT_PUBLIC_ENABLE_T2B_SYNTHESIS` is `true`, and that is off by default.
 
 ### 3.3 CORS default includes production hostname (`CORS_ALLOWED_ORIGINS`)
 
