@@ -96,4 +96,56 @@ describe('SimpleMarkdown', () => {
     expect(screen.getByText('Bullet B').tagName).toBe('LI')
     expect(screen.getByText('Closing paragraph').tagName).toBe('P')
   })
+
+  it('shows every line of an evidence text from the API', () => {
+    // Same shape as in src/rag/context_builder.py and pair_context_builder.py: no blank line after
+    // "### Result", after "---" or before a list, and three line breaks before "## Target Barrier".
+    const result = (n: number, name: string) => `### Result ${n} (RRF: 0.0320, Barrier Rank: ${n}, Incident Rank: 1)
+**Barrier:** ${name}
+**Family:** alarms | Side: prevention | Status: failed
+**Evidence:**
+- "First quote on ${name}"
+- "Second quote on ${name}"
+
+**Parent Incident:** Report on ${name}
+**Incident Summary:** Summary of ${name}
+**Recommendations:**
+- Advice on ${name}
+**Performance Influencing Factors (negative):**
+- People: situational awareness
+`
+    const content = `## Conditioning Barrier — Similar Failures
+
+## Similar Barriers
+
+${result(1, 'gauges')}
+---
+${result(2, 'valves')}
+
+## Target Barrier — Similar Barriers
+
+## Similar Barriers
+
+${result(1, 'sensors')}`
+    const { container } = render(<SimpleMarkdown content={content} />)
+
+    // All the text, in the same order, and none of the Markdown signs
+    const withoutSpaces = (text: string | null) => text?.replace(/\s/g, '')
+    expect(withoutSpaces(container.textContent)).toBe(
+      withoutSpaces(content.replace(/^#+ |^- |^---$|\*\*/gm, ''))
+    )
+    expect(container.querySelectorAll('h4')).toHaveLength(3)
+    expect(container.querySelectorAll('hr')).toHaveLength(1)
+    const quote = screen.getByText('"Second quote on valves"')
+    expect(quote.tagName).toBe('LI')
+    expect(quote.parentElement?.children).toHaveLength(2) // both quotes are in one list
+    const paragraphs = [...container.querySelectorAll('p')].map((p) => p.textContent)
+    expect(paragraphs).toContain('Barrier: valves') // each bold label starts a new paragraph
+  })
+
+  it('keeps a line that directly follows a heading or "---"', () => {
+    render(<SimpleMarkdown content={`### Title\nFirst line\n\n---\nSecond line`} />)
+    expect(screen.getByText('First line').tagName).toBe('P')
+    expect(screen.getByText('Second line').tagName).toBe('P')
+  })
 })
