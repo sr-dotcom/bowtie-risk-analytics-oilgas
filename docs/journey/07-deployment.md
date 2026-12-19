@@ -8,6 +8,8 @@ wordcount: ~575
 
 # Chapter 7 — Self-Hosted Deployment and Its Trade-Offs
 
+> **Update, December 2026:** this chapter describes the first deployment, on a mini-PC. The live app now runs on an Oracle Ampere A1 server (arm64), with separate containers for the API and the frontend. `.github/workflows/multiarch.yml` builds both images. The `deploy.yml` workflow and its webhook, described below, have been removed.
+
 ## Why self-hosted Ubuntu
 
 Streamlit Community Cloud was the prescribed academic deployment target. The architecture — FastAPI backend, Next.js frontend — is not hostable there; the platform supports Python apps, not a two-process stack requiring a separate Node.js runtime. D007 records the decision: self-hosted Ubuntu 24.04 mini-PC, Docker, Cloudflare Tunnel providing HTTPS without port-forwarding or a public IP.

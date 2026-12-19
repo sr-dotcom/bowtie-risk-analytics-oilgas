@@ -49,15 +49,19 @@ docker compose -f deploy/docker-compose.server.yml up -d
 
 **Live demo:** `https://bowtie.gnsr.dev`
 
-**How it works:** The GMK server (Ubuntu 24.04 mini-PC) runs per-service containers. The Cloudflare Tunnel routes `bowtie.gnsr.dev` directly to the appropriate service container — there is no nginx in this topology. Cloudflare handles TLS termination and acts as the reverse proxy.
+**How it works:** An Oracle Ampere A1 server (arm64) runs per-service containers. Requests go from Cloudflare through its tunnel to Traefik, which passes them to the right container (`src/api/client_ip.py` describes this chain). There is no nginx in this topology. Cloudflare handles TLS termination.
 
-**Images:** built by `deploy/Dockerfile.api` and `deploy/Dockerfile.frontend` (pushed via GHA `deploy.yml`).
+**Images:** built by `deploy/Dockerfile.api` and `deploy/Dockerfile.frontend` (pushed via GHA `multiarch.yml`).
 
-**Note on the GHA-built images:** GHA builds and pushes `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-api:latest` and `-frontend:latest` on every qualifying push to `main`. These per-service images are what T3 uses. The root-Dockerfile combined image (used by T2) is a separate artifact.
+**Note on the GHA-built images:** GHA builds and pushes `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-api:latest` and `-frontend:latest` on every push to `main`. These per-service images are what T3 uses. The root-Dockerfile combined image (used by T2) is a separate artifact.
 
 ---
 
-## Production deploy — current working path
+## Production deploy
+
+The live demo is updated on the Oracle server by image digest. The steps for that server are not written down in this repository yet.
+
+The GMK server (Ubuntu 24.04 mini-PC) ran the demo first. This command updates only that server:
 
 ```bash
 ssh gmk './deploy.sh'
@@ -71,7 +75,7 @@ ssh gmk './deploy.sh'
 
 ## CI/CD — image build (working)
 
-`.github/workflows/deploy.yml` builds and pushes two Docker images on every push to `main` (paths filter: `src/**`, `frontend/**`, `configs/**`, `data/models/artifacts/**`, `requirements*.txt`, Dockerfiles).
+`.github/workflows/multiarch.yml` builds and pushes two Docker images on every push to `main`. Each image is built for amd64 and arm64, and one tag covers both.
 
 | Image | Tag |
 |---|---|
@@ -82,16 +86,9 @@ These are the T3 per-service images. The combined single-container image (T2) is
 
 ---
 
-## CI/CD — auto-deploy (non-functional, documented)
+## CI/CD — auto-deploy (none)
 
-The `trigger-deploy` job in `deploy.yml` POSTs to `https://bowtie-deploy.gnsr.dev/hooks/bowtie-analytics` after both images build. This webhook is intended to trigger `deploy.sh` on the server automatically.
-
-**Current state:** the Cloudflare Tunnel route for `bowtie-deploy.gnsr.dev` has not been added, and the webhook listener on the server is not registered (`/opt/projects/webhook/hooks/hooks.json` has `healthz` and `policy-assistant` but not `bowtie-analytics`). The `curl` POST fails silently because the job runs with `continue-on-error: true`. Auto-deploy is therefore inoperative; `ssh gmk './deploy.sh'` is the reliable path.
-
-**To fix (15-minute task):**
-1. Add the `bowtie-deploy.gnsr.dev` route in the Cloudflare Tunnel dashboard pointing to the webhook listener container.
-2. Register a `bowtie-analytics` hook in `/opt/projects/webhook/hooks/hooks.json`.
-3. Set the `DEPLOY_WEBHOOK_SECRET` GitHub Actions secret.
+A push to `main` publishes new images, but it does not update the live demo. An earlier workflow, `deploy.yml`, called the GMK server after each build. That call did not work, because its Cloudflare route was never added. The workflow has been removed.
 
 ---
 
@@ -181,7 +178,8 @@ Alternatively: a single `t3.small` EC2 instance (~$15/month) running the T2 sing
 
 | Target | Status | Notes |
 |---|---|---|
-| GMK server (T3 live demo) | **Current production** | Cloudflare Tunnel + per-service containers; `ssh gmk './deploy.sh'` |
+| Oracle Ampere A1 server (T3 live demo) | **Current production** | Cloudflare Tunnel + per-service arm64 containers; updated by image digest |
+| GMK server | First production host | `ssh gmk './deploy.sh'` |
 | `docker compose up --build` (T1) | Working | Three-service stack; port 80; nginx in container |
 | `docker compose -f deploy/docker-compose.server.yml up` (T2) | Working | Single-container; port 8080; nginx inside container |
 | AWS ECS / EKS | Suitable with minor work | See migration guide above |

@@ -34,21 +34,19 @@ The recommended demo path (Diagram view → barrier click → Analyze Barriers �
 
 These are choices that work as intended but carry constraints a future maintainer should understand before refactoring.
 
-### 2.1 Production deployment uses combined `:latest` image; GHA-built per-service images are unused
+### 2.1 The live app uses per-service images; the combined `:latest` image is separate
 
-The GHA workflow (`.github/workflows/deploy.yml`) builds two images — `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-api:latest` and `-frontend:latest` — using `deploy/Dockerfile.api` and `deploy/Dockerfile.frontend`. These get pushed on every push to main.
+The GHA workflow (`.github/workflows/multiarch.yml`) builds two images — `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas-api` and `-frontend` — from `deploy/Dockerfile.api` and `deploy/Dockerfile.frontend`, for amd64 and arm64, on every push to `main`. The live app runs on an Oracle Ampere A1 server (arm64) and is updated from these images by digest.
 
-Production (`deploy/docker-compose.server.yml`) pulls `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas:latest` — a **combined** single-container image built from the root `Dockerfile`. The per-service GHA images are never consumed by the production stack.
-
-This asymmetry is documented in `docs/journey/07-deployment.md`. Manual `ssh gmk ./deploy.sh` pulls the combined image from the registry and restarts the service. Future cleanup: either align the GHA workflow to build the combined image, or refactor the server to consume per-service images.
+`deploy/docker-compose.server.yml` pulls a different image, `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas:latest`. It is a **combined** single-container image built from the root `Dockerfile`, and GHA does not build it. `docs/journey/07-deployment.md` describes that first deployment.
 
 ### 2.2 Three Dockerfile sets coexist with explicit purpose
 
 | File | Purpose |
 |---|---|
-| Root `Dockerfile` | Combined two-stage production build → produces `:latest` consumed by server |
+| Root `Dockerfile` | Combined two-stage build → produces the `:latest` that `deploy/docker-compose.server.yml` pulls |
 | `deploy/Dockerfile.api` + `deploy/Dockerfile.frontend` + `docker-compose.yml` | Local development three-service stack (Docker DNS, port 80) |
-| `deploy/Dockerfile.api` + `deploy/Dockerfile.frontend` | Production canonical, built/pushed by GHA — see 2.1 caveat |
+| `deploy/Dockerfile.api` + `deploy/Dockerfile.frontend` | Production canonical, built/pushed by GHA — see 2.1 |
 | Root `nginx/nginx.conf` | DEV / HISTORICAL — header self-labels |
 | `deploy/nginx.conf` | PRODUCTION CANONICAL — header self-labels |
 
@@ -78,7 +76,7 @@ These are real-world deployment risks and configuration requirements that are no
 
 ### 3.1 Webhook bearer token (project-lead operational note)
 
-A bearer token used by `.github/workflows/deploy.yml:trigger-deploy` was visible in CLI session output during initial deploy setup. The token was never committed to git history (verified via `git log -S` historical scan).
+A bearer token used by `.github/workflows/deploy.yml:trigger-deploy` (since removed) was visible in CLI session output during initial deploy setup. The token was never committed to git history (verified via `git log -S` historical scan).
 
 This is a project-lead operational concern for the legacy self-hosted deployment, not an action required of receivers. Receivers standing up their own infrastructure (AWS or otherwise) will use their own credentials and need not consider this token. The legacy server-side rotation is GNSR's to handle on the gnsr.dev hosting if/when relevant.
 
@@ -96,7 +94,7 @@ A future cleanup (HANDOVER §B item F016) plans to remove the `gnsr.dev` hostnam
 
 ### 3.4 `deploy.sh` and webhook compose live on the server, not in the repo
 
-The reliable production deploy path is `ssh gmk ./deploy.sh`, where `deploy.sh` lives at `/opt/projects/bowtie-analytics/deploy.sh` on the server. The webhook listener compose lives at `/opt/projects/webhook-bowtie/docker-compose.yml`.
+`ssh gmk ./deploy.sh` updates the GMK server, the first production host, where `deploy.sh` lives at `/opt/projects/bowtie-analytics/deploy.sh`. It does not update the live app, which runs on the Oracle server (see 2.1). The webhook listener compose lives at `/opt/projects/webhook-bowtie/docker-compose.yml`.
 
 A reference copy of `deploy.sh` is committed at `deploy/deploy.sh`. The webhook listener compose (`/opt/projects/webhook-bowtie/docker-compose.yml`) lives on the server only. Reproducing the full deploy stack on a fresh server: follow `deploy/README.md` (server bootstrap section).
 
@@ -108,9 +106,9 @@ A reference copy of `deploy.sh` is committed at `deploy/deploy.sh`. The webhook 
 
 Public access to `bowtie.gnsr.dev` and `bowtie-api.gnsr.dev` depends on the `cloudflared` daemon on the server. Documented fallback (D007): local `docker compose up` from any machine with Docker installed serves the same stack on `localhost:8080` (or `:3000` + `:8000` for the dev configuration).
 
-### 3.7 `bowtie-deploy.gnsr.dev` route not yet added
+### 3.7 A push to `main` does not update the live app
 
-The GHA `trigger-deploy` step POSTs to `https://bowtie-deploy.gnsr.dev/hooks/bowtie-analytics`. The Cloudflare Tunnel route for that hostname has not been added. The step runs with `continue-on-error: true` so it does not fail the workflow. Manual `ssh gmk ./deploy.sh` is the reliable deploy path until the route is added (15-minute UI configuration).
+GHA builds and publishes the images, and nothing deploys them. The live app changes only when a new image digest is deployed on the Oracle server. `docs/DEPLOY.md` does not describe those steps yet. The former `deploy.yml` workflow called `https://bowtie-deploy.gnsr.dev/hooks/bowtie-analytics` after each build, but the Cloudflare route for that hostname was never added.
 
 ---
 
@@ -168,7 +166,7 @@ Not regressions; deliberate M003 scope-fence outcomes.
 | Scenario-builder UX expansion (L001 full edit) | Deferred (multi-hour) | §4.7 |
 | Fidel Comment #55 — 5-category barrier taxonomy | Deferred (LLM re-extraction cost) | §4.2 |
 | LFS migration for `data/rag/archive/v1/` | Deferred (history rewrite required) | §2.4 |
-| `bowtie-deploy.gnsr.dev` Cloudflare route + Uptime Kuma monitor | Deferred (15 min UI work) | §3.7 |
+| Deploy steps for the Oracle server + Uptime Kuma monitor | Open | §3.7 |
 | Production-grade tag pinning in `docker-compose.server.yml` | Deferred (15 min) | §3.5 |
 | Comment #56 (`lod_display`) UI completion | Partial (per CURRENT_STATE) | tech-debt |
 | T2b narrative-synthesis improvements (rate limit, stable IDs, sentence segmentation) | Deferred (M004 scope) | tech-debt |

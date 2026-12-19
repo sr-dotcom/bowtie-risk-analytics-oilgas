@@ -6,9 +6,9 @@ Populated across Phases 2–6 of server onboarding.
 Target production environment:
 - Frontend: https://bowtie.gnsr.dev
 - Backend:  https://api.bowtie.gnsr.dev
-- Host:     Self-hosted mini-PC, Ubuntu 24.04
+- Host:     Oracle Ampere A1 server (arm64); first a self-hosted mini-PC, Ubuntu 24.04
 - Registry: ghcr.io
-- CI/CD:    GitHub Actions → dedicated webhook → deploy.sh
+- CI/CD:    GitHub Actions builds the images (multiarch.yml); the server is updated by image digest
 
 ## Phase 2 — Local image builds
 
