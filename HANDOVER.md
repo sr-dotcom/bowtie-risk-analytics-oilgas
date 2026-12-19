@@ -90,7 +90,7 @@ Constraints that follow from the modeling approach and corpus, not bugs to be fi
 - **High availability, multi-region, staged rollout** — single self-hosted server with explicit single-point-of-failure per D007. Local Docker Compose fallback documented.
 - **Production-grade observability** — structured logging exists; distributed tracing, drift monitoring, and runtime error capture (e.g., Sentry) are not installed.
 - **Real-time retraining or scheduled corpus refresh** — corpus is frozen at 156 incidents for M003. Pipeline is reproducible per `scripts/build_rag_v2.py` and `scripts/retrain_from_parquet.py`, but no scheduler.
-- **API rate limiting per-user / per-key** — single shared `BOWTIE_API_KEY` is the protection at API layer. Per-IP / per-key rate limiting deferred to before any public deployment.
+- **API rate limiting per-user / per-key** — single shared `BOWTIE_API_KEY` is the protection at API layer. Per-IP / per-key rate limiting is not built into the API. The API limits the size of a request (100 KB) and the number of barriers (50).
 
 # Recommendations for Cleanup
 
@@ -143,7 +143,7 @@ The two REJECTs (F018 circular-dependency comment, F019 deprecated-alias comment
 - F013: delete unused `sys` from `scripts/build_demo_scenarios.py:32` (ruff autofix)
 - F014: remove `f` prefix from 4 empty f-strings in `src/modeling/cascading/data_prep.py:231,232,250,257` (ruff autofix)
 - F009: delete dead `validate_incident_v2_2 = validate_incident_v23` alias from `src/validation/incident_validator.py:28` (zero callers verified by audit)
-- F016: in `src/api/main.py:244-245`, change CORS default from `"https://bowtie.gnsr.dev,http://localhost:3000"` to `"http://localhost:3000"`. In `.env.example`, document the production hostname as a starter example, not a hardcoded code fallback.
+- F016: in `src/api/main.py`, change CORS default from `"https://bowtie.gnsr.dev,http://localhost:3000"` to `"http://localhost:3000"`. In `.env.example`, document the production hostname as a starter example, not a hardcoded code fallback.
 
 Run `python3 -m ruff check src/ scripts/ --fix` for F011–F014. Manual edits for F009, F016.
 

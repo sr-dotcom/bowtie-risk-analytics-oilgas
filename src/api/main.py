@@ -33,6 +33,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.api.client_ip import client_ip
 from src.api.schemas import (
@@ -206,6 +207,33 @@ async def verify_api_key(
 
 
 # ---------------------------------------------------------------------------
+# Request size
+# ---------------------------------------------------------------------------
+
+MAX_REQUEST_BYTES = 100_000  # the page sends about 4,000
+
+
+class BodyLimit:
+    """Stop reading a request that is too large. Its Content-Length header may be missing or wrong."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        left = MAX_REQUEST_BYTES
+
+        async def limited_receive() -> Message:
+            nonlocal left
+            message = await receive()
+            left -= len(message.get("body", b""))
+            if left < 0:
+                raise HTTPException(status_code=413, detail="The request is too large.")
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+
+# ---------------------------------------------------------------------------
 # App factory — routes registered inside to bind to the correct app instance
 # ---------------------------------------------------------------------------
 
@@ -254,6 +282,8 @@ def create_app(
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
+
+    app.add_middleware(BodyLimit)
 
     # -----------------------------------------------------------------------
     # Real client IP, for the access log
@@ -499,7 +529,7 @@ def create_app(
             if isinstance(items, dict):
                 for key, val in items.items():
                     if val:
-                        pif_mentions.append(f"{group}.{key}")
+                        pif_mentions.append(f"{group[:50]}.{key}")
 
         # Recommendations — collect from retrieved conditioning incident metadata
         recommendations: list[str] = []

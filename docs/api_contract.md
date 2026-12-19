@@ -251,7 +251,8 @@ curl http://localhost:8000/explain
 | 400  | Bad request — `conditioning_barrier_id` or `target_barrier_id` not found in scenario |
 | 401  | Invalid or missing API key (only when `BOWTIE_API_KEY` is set) |
 | 410  | Gone — endpoint permanently removed; follow `migrate_to` |
-| 422  | Validation error — missing required field in request body |
+| 413  | Request larger than 100 KB |
+| 422  | Validation error — missing required field in request body, or more than 50 barriers in a scenario |
 | 500  | Internal server error — unexpected exception in model or RAG layer |
 
 ---

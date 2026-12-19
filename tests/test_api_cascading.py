@@ -252,3 +252,32 @@ def test_explain_cascading_includes_snippet_and_incident_counts(client: TestClie
     assert body["snippet_count"] >= body["unique_incident_count"]
     assert body["snippet_count"] == len(body["evidence_snippets"])
     assert body["unique_incident_count"] == len({s["incident_id"] for s in body["evidence_snippets"]})
+
+
+def test_explain_cascading_shortens_a_long_pif_group_name(client: TestClient) -> None:
+    context = {**_BSEE_SCENARIO, "pif_context": {"g" * 60: {"fatigue": True}}}
+    response = client.post("/explain-cascading", json={**EXPLAIN_PAYLOAD, "bowtie_context": context})
+
+    assert response.json()["degradation_context"]["pif_mentions"] == ["g" * 50 + ".fatigue"]
+
+
+# ---------------------------------------------------------------------------
+# Size of a request
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("barriers", "status"), [(50, 200), (51, 422)])
+@pytest.mark.parametrize(("path", "field"), [
+    ("/predict-cascading", "scenario"), ("/rank-targets", "scenario"), ("/explain-cascading", "bowtie_context"),
+])
+def test_a_scenario_has_50_barriers_at_most(client: TestClient, path: str, field: str, barriers: int, status: int) -> None:
+    scenario = {"barriers": [{"control_id": f"C-{n}"} for n in range(barriers)]}
+    body = {field: scenario, "conditioning_barrier_id": "C-0", "target_barrier_id": "C-1"}
+
+    assert client.post(path, json=body).status_code == status
+
+
+def test_a_request_over_100_kb_is_refused_without_a_length_header(client: TestClient) -> None:
+    response = client.post("/rank-targets", content=(b" " * 1_000 for _ in range(101)))
+
+    assert response.status_code == 413
+    assert response.json() == {"detail": "The request is too large."}

@@ -138,11 +138,12 @@ These are the fixes that depend on the env vars above:
 |---|---|---|
 | C-01 | CORS restricted to configured origins | `CORS_ALLOWED_ORIGINS` |
 | C-02 | API key authentication | `BOWTIE_API_KEY` |
-| C-03 | nginx rate limiting (30r/s general, 2r/s /explain) | Always active — nginx config |
+| C-03 | nginx rate limiting (30r/s general, 2r/s /explain) | Behind the nginx of this repository (T1 in `DEPLOY.md`) |
 | H-01 | Generic error messages | Always active — code change |
-| H-02 | Security headers (CSP, X-Frame-Options, etc.) | Always active — nginx config |
+| H-02 | Security headers (CSP, X-Frame-Options, etc.) | Behind the nginx of this repository (T1 in `DEPLOY.md`; T2 has no CSP) |
 | H-03 | Container runs as non-root | Always active — Dockerfile |
 | H-04 | API docs disabled by default | `BOWTIE_ENABLE_DOCS=false` (default) |
 | M-01 | Input field length/range validation | Always active — schema change |
+| none | Limits: 100 KB for a request, 50 barriers for a scenario (added December 2026) | Always active (code change) |
 | M-02 | Health endpoint info stripped | Always active — code change |
 | M-05 | Next.js upgraded (DoS CVE fixed) | Always active — package upgrade |

@@ -24,7 +24,7 @@ from src.modeling.cascading.pair_builder import (
     BARRIER_FEATURES_TARGET,
     CONTEXT_FEATURES,
 )
-from src.modeling.cascading.shap_probe import build_tree_explainer, compute_shap_for_record
+from src.modeling.cascading.shap_probe import build_tree_explainer
 
 logger = logging.getLogger(__name__)
 
@@ -172,9 +172,9 @@ def _build_pair_features(
     cond_lod_threats: set[str] = set()
     for b in barriers:
         if b.get("lod_numeric") == target_lod:
-            target_lod_threats.update(b.get("linked_threat_ids", []))
+            target_lod_threats.update(map(str, b.get("linked_threat_ids", [])))
         if b.get("lod_numeric") == cond_lod:
-            cond_lod_threats.update(b.get("linked_threat_ids", []))
+            cond_lod_threats.update(map(str, b.get("linked_threat_ids", [])))
 
     flags = _flag_features_from_scenario(scenario)
 
@@ -229,15 +229,21 @@ class CascadingPredictor:
                 return b
         raise ValueError(f"Barrier '{barrier_id}' not found in scenario")
 
-    def _predict_proba(self, features: dict[str, Any]) -> float:
-        row_df = pd.DataFrame([features])[self._all_features]
-        return float(self._pipeline.predict_proba(row_df)[0, 1])
+    # Both take all pairs at once, because one call to the model costs much more time than one row.
 
-    def _shap_entries(self, features: dict[str, Any]) -> list[ShapEntry]:
-        sv_1d, feat_names = compute_shap_for_record(
-            self._pipeline, self._explainer, features, self._all_features
-        )
-        return [ShapEntry(feature=feat_names[i], value=float(sv_1d[i])) for i in range(len(feat_names))]
+    def _predict_proba(self, pairs: list[dict[str, Any]]) -> list[float]:
+        if not pairs:
+            return []
+        return self._pipeline.predict_proba(pd.DataFrame(pairs)[self._all_features])[:, 1].tolist()
+
+    def _shap_entries(self, pairs: list[dict[str, Any]]) -> list[list[ShapEntry]]:
+        if not pairs:
+            return []
+        prepared = self._pipeline.named_steps["prep"].transform(pd.DataFrame(pairs)[self._all_features])
+        return [
+            [ShapEntry(feature=name, value=float(value)) for name, value in zip(self._all_features, row)]
+            for row in self._explainer.shap_values(prepared)
+        ]
 
     # ------------------------------------------------------------------
     # Public API
@@ -246,39 +252,29 @@ class CascadingPredictor:
     def predict(self, scenario: dict[str, Any], conditioning_barrier_id: str) -> PredictionResult:
         """Predict barrier failure for all non-conditioning barriers, sorted by risk."""
         conditioning = self._get_barrier_by_id(scenario, conditioning_barrier_id)
-        predictions: list[BarrierPrediction] = []
-
-        for barrier in scenario.get("barriers", []):
-            if barrier.get("control_id") == conditioning_barrier_id:
-                continue
-            features = _build_pair_features(conditioning, barrier, scenario)
-            prob = self._predict_proba(features)
-            shap_entries = self._shap_entries(features)
-            predictions.append(BarrierPrediction(
+        targets = [b for b in scenario.get("barriers", []) if b.get("control_id") != conditioning_barrier_id]
+        pairs = [_build_pair_features(conditioning, barrier, scenario) for barrier in targets]
+        predictions = [
+            BarrierPrediction(
                 target_barrier_id=barrier["control_id"],
                 y_fail_probability=prob,
                 risk_band=_risk_band(prob, self._thresholds),
                 shap_values=shap_entries,
-            ))
-
+            )
+            for barrier, prob, shap_entries in zip(targets, self._predict_proba(pairs), self._shap_entries(pairs))
+        ]
         predictions.sort(key=lambda p: p.y_fail_probability, reverse=True)
         return PredictionResult(predictions=predictions)
 
     def rank(self, scenario: dict[str, Any], conditioning_barrier_id: str) -> RankingResult:
         """Rank all non-conditioning barriers by failure probability (no SHAP)."""
         conditioning = self._get_barrier_by_id(scenario, conditioning_barrier_id)
-        ranked: list[RankedBarrier] = []
-
-        for barrier in scenario.get("barriers", []):
-            if barrier.get("control_id") == conditioning_barrier_id:
-                continue
-            features = _build_pair_features(conditioning, barrier, scenario)
-            prob = self._predict_proba(features)
-            ranked.append(RankedBarrier(
-                target_barrier_id=barrier["control_id"],
-                composite_risk_score=prob,
-            ))
-
+        targets = [b for b in scenario.get("barriers", []) if b.get("control_id") != conditioning_barrier_id]
+        pairs = [_build_pair_features(conditioning, barrier, scenario) for barrier in targets]
+        ranked = [
+            RankedBarrier(target_barrier_id=barrier["control_id"], composite_risk_score=prob)
+            for barrier, prob in zip(targets, self._predict_proba(pairs))
+        ]
         ranked.sort(key=lambda r: r.composite_risk_score, reverse=True)
         return RankingResult(ranked_barriers=ranked)
 
@@ -292,8 +288,8 @@ class CascadingPredictor:
         conditioning = self._get_barrier_by_id(scenario, conditioning_barrier_id)
         target = self._get_barrier_by_id(scenario, target_barrier_id)
         features = _build_pair_features(conditioning, target, scenario)
-        prob = self._predict_proba(features)
-        shap_entries = self._shap_entries(features)
+        [prob] = self._predict_proba([features])
+        [shap_entries] = self._shap_entries([features])
         return PairExplanationResult(
             target_barrier_id=target_barrier_id,
             y_fail_probability=prob,
