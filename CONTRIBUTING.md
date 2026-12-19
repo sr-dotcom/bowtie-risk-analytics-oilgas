@@ -45,7 +45,7 @@
 - `src/corpus/` -- corpus_v1 management (manifest, extract, clean).
 - `src/nlp/` -- Keyword-based LOC scoring.
 - `src/_legacy/` -- Quarantined V1 code (do not import in active code).
-- `frontend/` -- Next.js 15 frontend (App Router, TypeScript, Tailwind CSS).
+- `frontend/` -- Next.js 16 frontend (App Router, TypeScript, Tailwind CSS).
 - `configs/` -- Source URL lists, model policy YAML, barrier/LOD display name mappings.
 - `scripts/` -- Standalone analytics and association mining scripts.
 - `docs/` -- ADRs, devlog, architecture docs, plans.

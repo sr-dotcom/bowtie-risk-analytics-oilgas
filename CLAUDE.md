@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Bowtie Risk Analytics is a Python pipeline, RAG retrieval system, FastAPI backend, and Next.js 15 frontend for analyzing oil & gas incidents using the Bowtie risk methodology. It ingests public incident reports (CSB, BSEE, PHMSA, TSB), extracts structured risk data via LLM, retrieves similar barrier failures via hybrid semantic search, calculates barrier coverage metrics, and predicts barrier failure risk using trained ML models. Current scope: **Loss of Containment** scenarios.
+Bowtie Risk Analytics is a Python pipeline, RAG retrieval system, FastAPI backend, and Next.js 16 frontend for analyzing oil & gas incidents using the Bowtie risk methodology. It ingests public incident reports (CSB, BSEE, PHMSA, TSB), extracts structured risk data via LLM, retrieves similar barrier failures via hybrid semantic search, calculates barrier coverage metrics, and predicts barrier failure risk using trained ML models. Current scope: **Loss of Containment** scenarios.
 
 **Core question this system answers:** "Which barriers in this Bowtie are most likely to be weak or fail, and why?"
 
@@ -140,7 +140,7 @@ raw/ → structured/incidents/schema_v2_3/ → processed/ (flat CSVs) → data/m
 - `src/rag/explainer.py` — BarrierExplainer: wires RAG context + SHAP reason codes to LLM for evidence narrative
 
 ### Next.js Frontend
-- `frontend/` — Next.js 15 application (App Router, TypeScript, Tailwind CSS)
+- `frontend/` — Next.js 16 application (App Router, TypeScript, Tailwind CSS)
 - `frontend/components/BowtieApp.tsx` — Root application component
 - `frontend/components/diagram/BowtieSVG.tsx` — Interactive SVG bowtie diagram with barrier click/hover
 - `frontend/components/dashboard/DashboardView.tsx` — 4-tab dashboard: Executive Summary, Drivers & HF, Ranked Barriers, Evidence
@@ -344,12 +344,12 @@ docker build -f Dockerfile.frontend -t bowtie-frontend .
 ```
 
 - `Dockerfile.api` — FastAPI backend; serves on port 8000
-- `Dockerfile.frontend` — Next.js 15 frontend; serves on port 3000
+- `Dockerfile.frontend` — Next.js 16 frontend; serves on port 3000
 - `docker-compose.yml` — Orchestrates API + frontend with service networking
 
 ## Session Checkpoint
 
-**Last completed (April 2026):** Full modeling + FastAPI backend + Next.js 15 frontend built and integrated. Three XGBoost models trained (F1=0.928/0.348/0.588). SHAP explainability wired to API. 4-tab Next.js dashboard deployed with BowtieSVG, ranked barriers, SHAP waterfall, and RAG evidence panels. V1 legacy files quarantined to src/_legacy/.
+**Last completed (April 2026):** Full modeling + FastAPI backend + Next.js 16 frontend built and integrated. Three XGBoost models trained (F1=0.928/0.348/0.588). SHAP explainability wired to API. 4-tab Next.js dashboard deployed with BowtieSVG, ranked barriers, SHAP waterfall, and RAG evidence panels. V1 legacy files quarantined to src/_legacy/.
 
 **Current state:** 739 incidents, 4,776 controls, 558 LOC-scoped training rows, 352 Python tests passing, FastAPI + Next.js stack operational, Docker deployment configured.
 
