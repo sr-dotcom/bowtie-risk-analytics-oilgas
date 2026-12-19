@@ -45,7 +45,7 @@ The system is organized in five layers with strict unidirectional data flow:
              ┌───────────────────────────────┐
              │  API + Frontend               │
              │  src/api/ (FastAPI)           │
-             │  frontend/ (Next.js 15)       │
+             │  frontend/ (Next.js 16)       │
              │  nginx (reverse proxy)        │
              └───────────────────────────────┘
 ```
@@ -204,7 +204,7 @@ Browser → nginx:80
 
 | Path | Purpose |
 |------|---------|
-| `frontend/app/page.tsx` | Next.js 15 App Router root page |
+| `frontend/app/page.tsx` | Next.js 16 App Router root page |
 | `frontend/components/BowtieApp.tsx` | Root client component; owns `BowtieProvider` context boundary |
 | `frontend/components/diagram/BowtieSVG.tsx` | Interactive SVG bowtie diagram with barrier click/hover |
 | `frontend/components/sidebar/BarrierForm.tsx` | Barrier input form |
@@ -290,5 +290,5 @@ Open `http://localhost` — nginx routes to frontend and proxies `/api/*` to Fas
 | RAG confidence gate | `barrier_sim_score ≥ 0.25` | `rrf_score` is rank-based, not a similarity measure; cosine similarity has a natural threshold |
 | LLM provider | `AnthropicProvider` (claude-haiku-4-5 for narratives) | Cost-efficient for high-volume inference; wrapped in `asyncio.to_thread()` in async FastAPI routes |
 | API startup | Single lifespan, `app.state` | All artifacts loaded once — no per-request model loading |
-| Frontend | Next.js 15 App Router + Custom SVG (BowtieSVG) + Recharts | Standalone output enables minimal production image; Custom SVG avoids React Flow dependency; renders interactive bowtie with barrier click/hover |
+| Frontend | Next.js 16 App Router + Custom SVG (BowtieSVG) + Recharts | Standalone output enables minimal production image; Custom SVG avoids React Flow dependency; renders interactive bowtie with barrier click/hover |
 | Python version | 3.12 | PyTorch wheel availability (`cp312` only for the pre-baked CPU build) |

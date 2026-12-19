@@ -267,7 +267,7 @@ def create_app(
     #
     # This API has no application-level rate limiter, so the resolved address is
     # used for attribution only. Rate limiting is expected to land at the
-    # Cloudflare edge; see MIGRATION_PREFLIGHT.md open items.
+    # Cloudflare edge.
     # -----------------------------------------------------------------------
 
     @app.middleware("http")
