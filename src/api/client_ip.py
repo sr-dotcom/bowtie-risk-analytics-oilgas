@@ -4,13 +4,13 @@ Why this module exists
 ----------------------
 The production serving chain is::
 
-    Cloudflare edge -> cloudflared -> Traefik -> this app
+    Cloudflare edge -> cloudflared -> reverse proxy -> this app
 
 ``cloudflared`` runs in the host network namespace, so by the time a request
-reaches Traefik the TCP peer is the Docker bridge gateway, and Traefik writes
-that gateway address into ``X-Forwarded-For``. The result is that *every* client
-collapses to a single address (for example ``172.18.0.1``). Keying a
-rate limiter on that value means one scanner rate-limits every real user, and
+reaches the reverse proxy the TCP peer is the Docker bridge gateway, and the proxy
+writes that gateway address into ``X-Forwarded-For``. The result is that *every*
+client collapses to a single address (for example ``172.18.0.1``). Keying a rate
+limiter on that value means one scanner rate-limits every real user, and
 access logs attribute all traffic to the gateway.
 
 Trust chain
@@ -32,8 +32,8 @@ direct TCP peer is checked first:
    c. Neither header present -> fall back to the peer address.
 
 ``TRUSTED_PROXY_NETWORKS`` (comma-separated CIDRs) overrides the default trust
-set. The default covers loopback plus the RFC1918 ranges that Docker, Traefik
-and the Compose networks live in — it deliberately does NOT include public
+set. The default covers loopback plus the RFC1918 ranges that Docker and
+Compose networks live in — it deliberately does NOT include public
 address space.
 """
 

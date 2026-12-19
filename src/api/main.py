@@ -258,17 +258,13 @@ def create_app(
     # -----------------------------------------------------------------------
     # Real client IP, for the access log
     #
-    # Serving chain: Cloudflare edge -> cloudflared -> Traefik -> this app.
+    # Serving chain: Cloudflare edge -> cloudflared -> reverse proxy -> this app.
     # cloudflared runs in the host network namespace, so the TCP peer here is
     # the Docker gateway and uvicorn's access log would attribute every request
     # to that single address. client_ip() walks the trusted-proxy chain
     # (CF-Connecting-IP, else first untrusted X-Forwarded-For hop, else peer)
     # and only believes those headers when the peer is itself a trusted proxy.
     # uvicorn reads the address from the scope when the response starts.
-    #
-    # This API has no application-level rate limiter, so the resolved address is
-    # used for attribution only. Rate limiting is expected to land at the
-    # Cloudflare edge.
     # -----------------------------------------------------------------------
 
     @app.middleware("http")
