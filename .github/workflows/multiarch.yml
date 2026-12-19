@@ -1,10 +1,11 @@
-# Multi-arch (amd64 + arm64) image build for the Oracle Ampere A1 migration.
+# Multi-arch (amd64 + arm64) build of the API and frontend images. The live app
+# runs on an Oracle Ampere A1 server (arm64).
 # Each architecture builds NATIVELY on its own runner — no QEMU, which would make
 # the torch/faiss/xgboost compile step unusably slow. Per-arch builds are pushed
 # by digest, then a merge job assembles one multi-arch manifest per image.
 #
-# Deliberately separate from deploy.yml: that workflow POSTs a deploy webhook,
-# and this one must never trigger a redeploy of the existing stack.
+# This is the only workflow that pushes these images: a second one would write
+# the same tags. It does not deploy: the server is updated by image digest.
 name: Multi-arch build
 
 on:
