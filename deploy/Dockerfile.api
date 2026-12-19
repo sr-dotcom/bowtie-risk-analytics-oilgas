@@ -23,34 +23,21 @@ WORKDIR /build
 
 RUN pip install --upgrade pip
 
-# Install CPU-only torch. The source differs per target architecture:
-#
-#   amd64 — the default PyPI wheel bundles CUDA (~2.5 GB), so we pull from the
-#           PyTorch CPU index, which serves torch 2.11.0+cpu (~182 MB). The
-#           `+cpu` local-version segment is what PEP 440 lets `==2.11.0` match.
-#   arm64 — download.pytorch.org/whl/cpu publishes NO aarch64 wheels; the plain
-#           PyPI wheel (torch-2.11.0-cp312-cp312-manylinux_2_28_aarch64.whl) is
-#           already the CPU build, so no special index is needed.
-#
-# Both arches are pinned to the same TORCH_VERSION so the multi-arch manifest
-# ships one torch version, not two.
+# Install CPU-only torch. The default PyPI wheels bundle CUDA (~2.5 GB) on amd64
+# and on arm64, so we pull from the PyTorch CPU index, which serves 2.11.0+cpu for
+# both (under 200 MB). The `+cpu` local-version segment is what PEP 440 lets
+# `==2.11.0` match.
 #
 # Must precede requirements-api.txt so sentence-transformers resolves the
 # already-installed torch rather than pulling the GPU variant (~2.5 GB).
-ARG TARGETARCH
 ARG TORCH_VERSION=2.11.0
-RUN set -eux; \
-    case "${TARGETARCH}" in \
-      amd64) pip install "torch==${TORCH_VERSION}" \
-               --index-url https://download.pytorch.org/whl/cpu ;; \
-      arm64) pip install "torch==${TORCH_VERSION}" ;; \
-      *) echo "unsupported TARGETARCH='${TARGETARCH}'" >&2; exit 1 ;; \
-    esac; \
-    python -c "import torch; print('torch', torch.__version__)"
+RUN pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
 
 # Install API-only production dependencies (excludes ingestion/dev packages).
+# The build stops here if one of them replaced torch with a CUDA build.
 COPY requirements-api.txt ./
-RUN pip install -r requirements-api.txt
+RUN pip install -r requirements-api.txt \
+    && python -c "import torch; print('torch', torch.__version__); assert torch.version.cuda is None"
 
 # Pre-download the sentence-transformers model into HF_HOME so the runtime stage
 # can run fully offline (TRANSFORMERS_OFFLINE / HF_HUB_OFFLINE are set there, and
