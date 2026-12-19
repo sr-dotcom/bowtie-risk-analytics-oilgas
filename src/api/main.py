@@ -256,36 +256,25 @@ def create_app(
     )
 
     # -----------------------------------------------------------------------
-    # Access logging keyed on the real client IP
+    # Real client IP, for the access log
     #
-    # Serving chain: Cloudflare edge -> cloudflared -> Traefik -> this app.
+    # Serving chain: Cloudflare edge -> cloudflared -> reverse proxy -> this app.
     # cloudflared runs in the host network namespace, so the TCP peer here is
-    # the Docker gateway and uvicorn's own access log attributes every request
+    # the Docker gateway and uvicorn's access log would attribute every request
     # to that single address. client_ip() walks the trusted-proxy chain
     # (CF-Connecting-IP, else first untrusted X-Forwarded-For hop, else peer)
     # and only believes those headers when the peer is itself a trusted proxy.
-    #
-    # This API has no application-level rate limiter, so the resolved address is
-    # used for attribution only. Rate limiting is expected to land at the
-    # Cloudflare edge.
+    # uvicorn reads the address from the scope when the response starts.
     # -----------------------------------------------------------------------
 
     @app.middleware("http")
-    async def access_log_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
+    async def real_client_ip_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
         ip = client_ip(
             request.client.host if request.client else None,
             request.headers,
         )
-        request.state.client_ip = ip
-        response = await call_next(request)
-        logger.info(
-            "access | ip=%s method=%s path=%s status=%s",
-            ip,
-            request.method,
-            request.url.path,
-            response.status_code,
-        )
-        return response
+        request.scope["client"] = (ip, 0)  # the visitor's port is not known
+        return await call_next(request)
 
     # -----------------------------------------------------------------------
     # GET /predict — 410 Gone (migrated to /predict-cascading)

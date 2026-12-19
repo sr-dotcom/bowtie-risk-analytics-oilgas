@@ -1,12 +1,18 @@
-"""Unit tests for the trusted-proxy client IP extractor."""
+"""Tests for the trusted-proxy client IP extractor and the access log that uses it."""
 
 from __future__ import annotations
 
+import http.client
 import ipaddress
+import logging
+import socket
+import threading
 
 import pytest
+import uvicorn
 
 from src.api.client_ip import client_ip
+from src.api.main import create_app
 
 # Fixed trust set so tests never depend on TRUSTED_PROXY_NETWORKS.
 NETS = tuple(
@@ -14,8 +20,8 @@ NETS = tuple(
     for c in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
 
-TRUSTED_PEER = "10.0.1.6"  # Traefik on the Coolify network
-GATEWAY = "10.0.1.1"  # Docker gateway — what cloudflared looks like
+TRUSTED_PEER = "172.18.0.2"  # the reverse proxy on a Docker network
+GATEWAY = "172.18.0.1"  # Docker gateway — what cloudflared looks like
 CLIENT = "203.0.113.7"  # TEST-NET-3, stands in for a real user
 
 
@@ -100,3 +106,18 @@ class TestIPv6:
     def test_ipv6_loopback_peer_is_trusted(self):
         nets = NETS + (ipaddress.ip_network("::1/128"),)
         assert client_ip("::1", {"cf-connecting-ip": CLIENT}, nets=nets) == CLIENT
+
+
+def test_server_access_log_shows_the_visitor(caplog):
+    """uvicorn writes the access log, so this needs a running server."""
+    with socket.create_server(("127.0.0.1", 0)) as sock:
+        server = uvicorn.Server(uvicorn.Config(create_app(), lifespan="off", log_config=None))
+        thread = threading.Thread(target=server.run, args=([sock],), daemon=True)
+        with caplog.at_level(logging.INFO, logger="uvicorn.access"):
+            thread.start()
+            proxy = http.client.HTTPConnection(*sock.getsockname(), timeout=30)
+            proxy.request("GET", "/", headers={"CF-Connecting-IP": CLIENT, "Connection": "close"})
+            proxy.getresponse().read()
+        server.should_exit = True
+        thread.join(timeout=30)
+    assert caplog.messages == [f'{CLIENT}:0 - "GET / HTTP/1.1" 404']
