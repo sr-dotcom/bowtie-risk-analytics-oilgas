@@ -8,7 +8,7 @@
 
 # Project Summary
 
-Bowtie Risk Analytics is a machine-learning system that predicts process safety barrier failure in oil and gas Loss-of-Containment scenarios, trained on 116 accident reports: 81 from the US Bureau of Safety and Environmental Enforcement (BSEE) and 35 from the US Chemical Safety Board (CSB). Given a bowtie diagram describing a hazardous scenario — a top event, its threats, its barriers, its consequences — the system predicts which barriers are most likely to fail using a cascading XGBoost model, explains each prediction with SHAP feature attributions, and surfaces similar historical incidents via a 4-stage hybrid RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
+Bowtie Risk Analytics is a machine-learning system that predicts process safety barrier failure in oil and gas Loss-of-Containment scenarios, trained on 116 accident reports: 81 from the US Bureau of Safety and Environmental Enforcement (BSEE) and 35 from the US Chemical Safety Board (CSB). Given a bowtie diagram describing a hazardous scenario — a top event, its threats, its barriers, its consequences — the system predicts which barriers are most likely to fail using a cascading XGBoost model, explains each prediction with SHAP feature attributions, and surfaces similar historical incidents from 156 reports via a 4-stage RAG pipeline (barrier embedding search, incident embedding search, intersection, RRF ranking).
 
 Built as a UNC Charlotte MS practicum project (graduation May 2026); demoed Apr 27, 2026 to academic supervisor and process safety domain expert evaluator. Currently being prepared for handoff to Todus Advisors for review and potential AWS-platform extension.
 

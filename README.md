@@ -12,7 +12,7 @@ Given a bowtie diagram describing a hazardous scenario (a top event, its threats
 
 1. **Predicts which barriers are most likely to fail** using a cascading XGBoost model trained on 116 federal accident reports: 81 from BSEE and 35 from the CSB.
 2. **Explains each prediction** with SHAP feature attributions over 18 pair-features.
-3. **Retrieves similar historical incidents** via a hybrid 4-stage RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
+3. **Retrieves similar historical incidents** from 156 reports in four stages: embedding search over barriers, embedding search over incidents, keeping the barriers whose incident is in both results, and ranking with Reciprocal Rank Fusion (RRF).
 4. **Surfaces investigator findings** — real recommendations from BSEE and CSB reports.
 
 Interactive bowtie diagram; click a barrier to drill into risk factors and evidence.
@@ -48,10 +48,10 @@ The system was built in stages. Each chapter documents one decision boundary —
 
 ## Architecture
 
-- **Backend:** FastAPI (Python 3.12+) — cascading prediction endpoints, hybrid RAG retrieval
+- **Backend:** FastAPI (Python 3.12+) — cascading prediction endpoints, RAG retrieval
 - **Frontend:** Next.js 16 + React + TypeScript — interactive bowtie diagram, dashboard, drill-down panel
 - **ML:** XGBoost cascading model with SHAP explainability
-- **Retrieval:** SentenceTransformers embeddings + FAISS + 4-stage hybrid pipeline
+- **Retrieval:** SentenceTransformers embeddings + two FAISS indexes (barriers and incidents), joined with RRF. There is no keyword search, and the optional reranker is off in the app
 - **LLM:** Claude Haiku for RAG narrative synthesis
 
 See CLAUDE.md for deeper technical details and the decision register for the design decision log.
