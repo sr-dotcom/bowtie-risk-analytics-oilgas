@@ -19,6 +19,19 @@ Interactive bowtie diagram; click a barrier to drill into risk factors and evide
 
 ---
 
+## How good is the model
+
+The score is AUC over five folds. All training pairs from one report stay in the same fold, so no report is in both training and test.
+
+| Model | AUC, mean ± standard deviation over the five folds |
+|---|---|
+| XGBoost (the deployed model) | 0.763 ± 0.066 |
+| Logistic regression (baseline) | 0.768 ± 0.099 |
+
+The two are level, so the signal is in the features, not in the choice of model. `python scripts/cascade_baseline.py` scores both on the published folds. XGBoost moves by a few thousandths between library versions.
+
+---
+
 ## Production access
 
 Live hosted demo:

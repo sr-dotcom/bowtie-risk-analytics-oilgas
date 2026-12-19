@@ -18,6 +18,7 @@ One-shot utilities for corpus building, model training, and verification. Not pa
 ## Evaluation
 
 - `evaluate_retrieval.py` — runs the 50-query RAG retrieval benchmark and reports Top-k / MRR metrics.
+- `cascade_baseline.py` — scores XGBoost and a logistic regression on the published folds and prints both. Writes nothing.
 
 ## Association mining
 
