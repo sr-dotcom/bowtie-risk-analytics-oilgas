@@ -11,9 +11,9 @@ Schema decisions are from 05-CONTEXT.md:
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 
 # ---------------------------------------------------------------------------
@@ -241,12 +241,25 @@ class AprioriRulesResponse(BaseModel):
 # Cascading prediction schemas (S03/T02)
 # ---------------------------------------------------------------------------
 
+MAX_BARRIERS = 50  # the demo scenarios have 7 at most
+
+
+def _limit_barriers(scenario: dict) -> dict:
+    barriers = scenario.get("barriers")
+    if isinstance(barriers, list) and len(barriers) > MAX_BARRIERS:
+        raise ValueError(f"a scenario can have {MAX_BARRIERS} barriers at most")
+    return scenario
+
+
+Scenario = Annotated[dict, AfterValidator(_limit_barriers)]
+
+
 class CascadingRequest(BaseModel):
     """POST /predict-cascading and /rank-targets request body."""
 
     model_config = ConfigDict(strict=False)
 
-    scenario: dict  # full bowtie config per data/demo_scenarios/*.json shape
+    scenario: Scenario  # full bowtie config per data/demo_scenarios/*.json shape
     conditioning_barrier_id: str
 
 
@@ -294,7 +307,7 @@ class ExplainCascadingRequest(BaseModel):
 
     conditioning_barrier_id: str
     target_barrier_id: str
-    bowtie_context: dict  # full scenario
+    bowtie_context: Scenario
 
 
 class EvidenceSnippet(BaseModel):

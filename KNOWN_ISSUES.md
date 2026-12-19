@@ -84,7 +84,7 @@ In the app, only `/narrative-synthesis` needs `ANTHROPIC_API_KEY`. Without the k
 
 ### 3.3 CORS default includes production hostname (`CORS_ALLOWED_ORIGINS`)
 
-`src/api/main.py:244` defaults `CORS_ALLOWED_ORIGINS` to `"https://bowtie.gnsr.dev,http://localhost:3000"`. Receivers standing up their own instance should set `CORS_ALLOWED_ORIGINS` in their `.env` to their own origin to avoid the production hostname remaining in the allow-list.
+`src/api/main.py` defaults `CORS_ALLOWED_ORIGINS` to `"https://bowtie.gnsr.dev,http://localhost:3000"`. Receivers standing up their own instance should set `CORS_ALLOWED_ORIGINS` in their `.env` to their own origin to avoid the production hostname remaining in the allow-list.
 
 A future cleanup (HANDOVER §B item F016) plans to remove the `gnsr.dev` hostname from the code default and document it in `.env.example` instead. Until that lands, the env variable override is the supported path.
 

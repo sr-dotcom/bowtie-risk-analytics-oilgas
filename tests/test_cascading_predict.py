@@ -67,6 +67,22 @@ def test_predict_bsee_scenario_c001_conditioning() -> None:
     assert "C-001" not in target_ids
     # BSEE scenario has 7 barriers; conditioning excluded → 6 targets
     assert len(result.predictions) == 6
+    # The model gets all barriers at once. Each one must keep its own numbers, as explain() gives them for one barrier.
+    ranked = {r.target_barrier_id: r.composite_risk_score for r in predictor.rank(scenario, "C-001").ranked_barriers}
+    for p in result.predictions:
+        alone = predictor.explain(scenario, "C-001", p.target_barrier_id)
+        assert [p.y_fail_probability, ranked[p.target_barrier_id]] == pytest.approx([alone.y_fail_probability] * 2)
+        assert [s.value for s in p.shap_values] == pytest.approx([s.value for s in alone.shap_values])
+
+
+def test_threat_ids_are_compared_as_text() -> None:
+    """1 and "1" are one threat, and an id of another type is no error."""
+    from src.modeling.cascading.predict import _build_pair_features
+
+    barrier = {"control_id": "C-001", "lod_numeric": 1, "linked_threat_ids": [1, "1", ["T-2"]]}
+    features = _build_pair_features(barrier, barrier, {"barriers": [barrier]})
+
+    assert features["num_threats_in_lod_numeric_target"] == features["num_threats_in_lod_numeric_cond"] == 2
 
 
 @pytest.mark.skipif(_ARTIFACTS_MISSING, reason="xgb_cascade_y_fail_pipeline.joblib not present")

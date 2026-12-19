@@ -212,7 +212,7 @@ Prof. Ageenko reads for research process and engineering judgment.
   for retaining PIFs in the M003 architecture.
 - **Sources:**
   - `src/modeling/cascading/shap_probe.py` (TreeExplainer setup)
-  - `src/modeling/cascading/predict.py` (ShapEntry, compute_shap_for_record)
+  - `src/modeling/cascading/predict.py` (ShapEntry, `_shap_entries`)
   - `scripts/generate_apriori_rules.py` (co-failure mining algorithm)
   - `data/evaluation/apriori_rules.json` (16 rules, support/confidence/lift)
   - `src/api/main.py` (GET /apriori-rules endpoint)
