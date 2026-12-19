@@ -78,7 +78,10 @@ export default function SimpleMarkdown({ content, className }: SimpleMarkdownPro
     return null
   }
 
-  const blocks = content.split(/\n\n/)
+  // A heading, a rule or a list is a block of its own, also when no blank line is around it
+  const blocks = content
+    .replace(/^(?:#{1,3} .*|---[ \t]*|[-*] .*(?:\n[-*] .*)*)$/gm, '\n\n$&\n\n')
+    .split(/\n\n+/)
   const rendered = blocks
     .map((block, idx) => renderBlock(block, idx))
     .filter((el): el is React.ReactElement => el !== null)
