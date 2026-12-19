@@ -31,7 +31,7 @@ docker compose up --build   # starts api:8000 + frontend:3000 + nginx:80
 
 ## T2 — Single-container (not maintained)
 
-> Not maintained since April 2026. The root `Dockerfile` copies a folder that is not in this repository (`data/evaluation/rag_workspace/`), so it does not build from a fresh clone, and its image is not public. Use T1.
+> Not maintained. The root `Dockerfile` copies a folder that is not in this repository (`data/evaluation/rag_workspace/`), so it does not build from a fresh clone, and its image is not public. Use T1.
 
 ```bash
 docker compose -f deploy/docker-compose.server.yml up -d
@@ -42,8 +42,6 @@ docker compose -f deploy/docker-compose.server.yml up -d
 **Config:** `deploy/nginx.conf` — labelled "PRODUCTION CANONICAL". Upstreams use `127.0.0.1` (all processes share a network namespace inside the single container). The container exposes `8080:8080`.
 
 **Image:** `ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas:latest` (built from root `Dockerfile`).
-
-**Use for:** bootstrapping a fresh server. `deploy/docker-compose.server.yml` is the reference compose file for this topology.
 
 ---
 
@@ -172,8 +170,6 @@ Replace the `.env` file with AWS Secrets Manager or SSM Parameter Store:
 | Load balancer | ALB | ~$16 |
 | **Total** | | **~$35/month** |
 
-Alternatively: a single `t3.small` EC2 instance (~$15/month) running the T2 single-container image behind ALB is simpler and cheaper for low traffic.
-
 ---
 
 ## Deploy targets summary
@@ -187,4 +183,4 @@ Alternatively: a single `t3.small` EC2 instance (~$15/month) running the T2 sing
 | AWS ECS / EKS | Suitable with minor work | See migration guide above |
 | Render / Railway / Fly.io | Suitable | FastAPI and Next.js are standard containerized services |
 
-The `ANTHROPIC_API_KEY` is the only secret required for full LLM functionality. The system degrades gracefully (predictions work, RAG narrative skipped) when the key is absent.
+Only the AI summary (`/narrative-synthesis`) needs `ANTHROPIC_API_KEY`. Predictions and evidence work without it.

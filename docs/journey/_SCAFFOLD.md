@@ -433,7 +433,6 @@ Prof. Ageenko reads for research process and engineering judgment.
   consequence types excluded by the LOC scope.
 - **Sources:**
   - `docs/decisions/DECISIONS.md` D008 (cascade pivot), D016/D019 (Branch C)
-    — D012 excluded per Q8 verdict
   - `docs/evaluation/EVALUATION.md` (RAG Top-1=0.30, 40% miss rate)
   - `docs/knowledge/KNOWLEDGE.md` (project-wide lessons M001–M003)
   - `docs/evidence/sprint/post-demo-fix-list.md` (known issues as of Apr 25)
