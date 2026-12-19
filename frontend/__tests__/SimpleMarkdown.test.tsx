@@ -99,7 +99,7 @@ describe('SimpleMarkdown', () => {
 
   it('shows every line of an evidence text from the API', () => {
     // Same shape as in src/rag/context_builder.py and pair_context_builder.py: no blank line after
-    // "### Result" and "---" or around the lists, and three line breaks before "## Target Barrier".
+    // "### Result", after "---" or before a list, and three line breaks before "## Target Barrier".
     const result = (n: number, name: string) => `### Result ${n} (RRF: 0.0320, Barrier Rank: ${n}, Incident Rank: 1)
 **Barrier:** ${name}
 **Family:** alarms | Side: prevention | Status: failed
