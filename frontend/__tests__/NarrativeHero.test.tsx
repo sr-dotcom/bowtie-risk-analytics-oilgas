@@ -81,7 +81,7 @@ describe('NarrativeHero — full template', () => {
     renderHero({ similarIncidentsCount: found })
     const text = screen.getByTestId('narrative-hero').textContent
     expect(text).toContain('The weakest link is Pressure Safety Valve.')
-    expect(text).not.toMatch(/incidents|historical/i)
+    expect(text).not.toMatch(/incident|historical|similar|failed/i)
   })
 })
 

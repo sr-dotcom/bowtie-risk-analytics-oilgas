@@ -27,7 +27,7 @@ class TestBuildContext:
     def test_single_result(self):
         entries = [self._make_entry()]
         text = build_context(entries)
-        assert "## Similar Barrier Failures" in text
+        assert "## Similar Barriers" in text
         assert "Pressure Safety Valve" in text
         assert "Prevent overpressure" in text
         assert "The PSV was not tested" in text
@@ -48,4 +48,4 @@ class TestBuildContext:
 
     def test_empty_input(self):
         text = build_context([])
-        assert "No similar barrier failures found" in text
+        assert "No similar barriers found" in text

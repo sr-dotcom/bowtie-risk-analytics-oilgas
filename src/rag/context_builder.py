@@ -102,9 +102,9 @@ def build_context(
     context exceeds max_context_chars.
     """
     if not entries:
-        return "## Similar Barrier Failures\n\nNo similar barrier failures found."
+        return "## Similar Barriers\n\nNo similar barriers found."
 
-    header = "## Similar Barrier Failures\n\n"
+    header = "## Similar Barriers\n\n"
     parts: list[str] = []
     total_len = len(header)
 

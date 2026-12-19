@@ -143,7 +143,7 @@ curl -X POST http://localhost:8000/explain-cascading \
 
 ```json
 {
-  "narrative_text": "## Conditioning Barrier — Similar Failures\n\n...\n\n## Target Barrier — Similar Failures\n\n...",
+  "narrative_text": "## Conditioning Barrier — Similar Failures\n\n...\n\n## Target Barrier — Similar Barriers\n\n...",
   "evidence_snippets": [
     {
       "incident_id": "bsee_123",
