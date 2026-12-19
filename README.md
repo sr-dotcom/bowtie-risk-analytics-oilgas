@@ -98,7 +98,7 @@ archive/       superseded artifacts preserved for provenance
 
 ## Local development
 
-Requirements: Python 3.12+, Node 20+, npm.
+Requirements: Python 3.12+, Node.js 24, npm.
 
 ```bash
 git clone https://github.com/sr-dotcom/bowtie-risk-analytics-oilgas.git
