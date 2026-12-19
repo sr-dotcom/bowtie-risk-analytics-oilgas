@@ -30,6 +30,8 @@ The score is AUC over five folds. All training pairs from one report stay in the
 
 The two are level, so the signal is in the features, not in the choice of model. `python scripts/cascade_baseline.py` scores both on the published folds. XGBoost moves by a few thousandths between library versions.
 
+**Known limit:** the split keeps reports apart, but not every accident. One of the 116 reports is a CSB safety study that retells six accidents. Three of them (ITC, KMCO and Philadelphia Energy Solutions) also have their own report in the training data, and the split put the study in a different fold from all three. These four reports give 45 of the 813 training pairs.
+
 ---
 
 ## Production access

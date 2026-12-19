@@ -78,6 +78,8 @@ The mini-gate required mean AUC ≥ 0.70 and every fold ≥ 0.60. All five folds
 
 A simple model does as well. Logistic regression with the same 18 features on the same five folds gives AUC 0.768 ± 0.099 (per fold: 0.860, 0.833, 0.753, 0.583, 0.809). The signal is in the pair features, not in the choice of model. `scripts/cascade_baseline.py` prints both scores. It reads the folds from a file, because GroupKFold orders incidents with the same number of pairs differently on other library versions and other processors, and the scores move with the folds.
 
+One limit remains. The folds keep reports apart, not accidents. One of the 116 reports (`csb-safety-study-remote-isolation-of-process-equipment`) is a CSB safety study that retells six accidents, and three of them have their own report in the training data: ITC, KMCO and Philadelphia Energy Solutions. The study is in fold 2, ITC in fold 1, and the other two in fold 4. So when the model was tested on one of these reports, it had trained on another account of the same accident. The four reports give 45 of the 813 pairs.
+
 *Source grounds: `data/models/artifacts/xgb_cascade_y_fail_metadata.json` (cv_scores: mean=0.763012, std=0.066120, per_fold=[0.854336, 0.756277, 0.791978, 0.650613, 0.761857]); `src/modeling/cascading/mini_gate.py` (_AUC_MEAN_THRESHOLD=0.70, _AUC_FOLD_FLOOR=0.60); `scripts/cascade_baseline.py` (logistic regression); `data/evaluation/cascade_published_folds.csv` (fold of each incident)*
 
 ## The y_hf_fail decision (D016 Branch C)
@@ -117,4 +119,5 @@ Six things are now in place. Cascade framing is operationalized — each trainin
 ## What this chapter doesn't buy
 
 - Whether 813 pairs generalize to unseen incident configurations — logged
+- A split by accident: one CSB safety study retells three accidents that have their own report
 - Whether 4 threat-class flags proxy the inference threat landscape — not evaluated
