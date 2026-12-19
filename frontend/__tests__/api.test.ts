@@ -195,6 +195,8 @@ const STUB_EXPLAIN_RESPONSE: ExplainCascadingResponse = {
     barrier_condition: 'ineffective',
   },
   narrative_unavailable: false,
+  snippet_count: 1,
+  unique_incident_count: 1,
 }
 
 describe('explainCascading', () => {
