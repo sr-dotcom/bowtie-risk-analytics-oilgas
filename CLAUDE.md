@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Bowtie Risk Analytics is a Python pipeline, RAG retrieval system, FastAPI backend, and Next.js 16 frontend for analyzing oil & gas incidents using the Bowtie risk methodology. It ingests public incident reports (CSB, BSEE, PHMSA, TSB), extracts structured risk data via LLM, retrieves similar barrier failures via hybrid semantic search, calculates barrier coverage metrics, and predicts barrier failure risk using trained ML models. Current scope: **Loss of Containment** scenarios.
+Bowtie Risk Analytics is a Python pipeline, RAG retrieval system, FastAPI backend, and Next.js 16 frontend for analyzing oil & gas incidents using the Bowtie risk methodology. It ingests public incident reports (CSB, BSEE, PHMSA, TSB), extracts structured risk data via LLM, retrieves similar barriers from past reports with embedding search, calculates barrier coverage metrics, and predicts barrier failure risk using trained ML models. Current scope: **Loss of Containment** scenarios.
 
 **Core question this system answers:** "Which barriers in this Bowtie are most likely to be weak or fail, and why?"
 
@@ -339,12 +339,12 @@ cp .env.example .env    # first time only
 docker compose up --build
 
 # Individual images
-docker build -f Dockerfile.api -t bowtie-api .
-docker build -f Dockerfile.frontend -t bowtie-frontend .
+docker build -f deploy/Dockerfile.api -t bowtie-api .
+docker build -f deploy/Dockerfile.frontend -t bowtie-frontend .
 ```
 
-- `Dockerfile.api` — FastAPI backend; serves on port 8000
-- `Dockerfile.frontend` — Next.js 16 frontend; serves on port 3000
+- `deploy/Dockerfile.api` — FastAPI backend; serves on port 8000
+- `deploy/Dockerfile.frontend` — Next.js 16 frontend; serves on port 3000
 - `docker-compose.yml` — Orchestrates API + frontend with service networking
 
 ## Session Checkpoint

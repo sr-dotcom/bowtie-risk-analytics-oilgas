@@ -242,7 +242,7 @@ nginx:80          ← public entry point
 - Copies `scripts/association_mining/` (required: `corpus_builder.py` imports it at module load)
 - Healthcheck: `curl /health`, 30s interval, 15s start_period
 
-**`Dockerfile.frontend`** (`node:20-alpine`):
+**`Dockerfile.frontend`** (`node:24-alpine`):
 - Multi-stage: builder + standalone runner
 - `output: 'standalone'` in `next.config.ts` required for standalone build
 - `ENV HOSTNAME=0.0.0.0` required — Next.js standalone binds to `127.0.0.1` by default

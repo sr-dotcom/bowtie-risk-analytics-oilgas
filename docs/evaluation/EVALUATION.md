@@ -1,5 +1,7 @@
 # Evaluation — Bowtie Risk Analytics
 
+> **Replaced by decision D008** (17 April 2026). This page describes the first three models, which are no longer deployed. The scores of the model in the app are in the [README](../../README.md#how-good-is-the-model).
+
 Quantitative results for all three models and the RAG retrieval system. Metrics are sourced directly from `data/models/evaluation/training_report.json`, `data/models/evaluation/pif_ablation_report.json`, and `data/models/evaluation/data_recon_report.json`.
 
 > **Reproduce artifacts:** See `docs/architecture/ARCHITECTURE_FREEZE_v1.md` → *4-step generation process* in RUNTIME.md.

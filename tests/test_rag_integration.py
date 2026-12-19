@@ -118,7 +118,7 @@ class TestRAGIntegration:
 
         assert isinstance(result, ExplanationResult)
         assert len(result.context_text) > 0
-        assert "Similar Barrier Failures" in result.context_text
+        assert "Similar Barriers" in result.context_text
         assert result.metadata["result_count"] >= 0
         assert result.metadata["top_k"] == 3
 

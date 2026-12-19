@@ -18,7 +18,6 @@ export interface NarrativeHeroProps {
     probability: number
   } | null
   similarIncidentsCount: number
-  totalRetrievedIncidents: number
   hasAnalyzed: boolean
   /** Top barrier SHAP factors — up to 3, from cascading model (T2b). */
   shapTopFeatures?: Array<{ feature: string; value: number; display_name?: string }>
@@ -274,18 +273,6 @@ function composeNarrative(p: NarrativeHeroProps): ReactNode {
     )
   }
 
-  const historicalClause =
-    p.similarIncidentsCount === 0
-      ? 'no directly comparable historical incidents were retrieved'
-      : (
-          <>
-            similar barriers failed in{' '}
-            <strong style={{ fontWeight: 500 }}>{p.similarIncidentsCount}</strong> of{' '}
-            <strong style={{ fontWeight: 500 }}>{p.totalRetrievedIncidents}</strong>{' '}
-            comparable incidents
-          </>
-        )
-
   return (
     <>
       This scenario has{' '}
@@ -294,8 +281,7 @@ function composeNarrative(p: NarrativeHeroProps): ReactNode {
       <strong style={{ fontWeight: 500 }}>{resolvedEvent}</strong>.{' '}
       <strong style={{ fontWeight: 500 }}>{p.highRiskCount}</strong> {highRiskNoun}.
       The weakest link is{' '}
-      <strong style={{ fontWeight: 500 }}>{p.topBarrier.name}</strong> — historical
-      data shows {historicalClause}.
+      <strong style={{ fontWeight: 500 }}>{p.topBarrier.name}</strong>.
     </>
   )
 }

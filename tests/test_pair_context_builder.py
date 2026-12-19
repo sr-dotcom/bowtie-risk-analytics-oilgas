@@ -81,7 +81,7 @@ class TestBothRetrievalsNonEmpty:
 
         assert isinstance(result, PairContextResult)
         assert "## Conditioning Barrier — Similar Failures" in result.context_text
-        assert "## Target Barrier — Similar Failures" in result.context_text
+        assert "## Target Barrier — Similar Barriers" in result.context_text
         assert "Conditioning result text." in result.context_text
         assert "Target result text." in result.context_text
         assert result.empty_retrievals == []
@@ -119,7 +119,7 @@ class TestConditioningRetrievalEmpty:
         result = build_pair_context(_CONDITIONING_BARRIER, _TARGET_BARRIER, agent, _INCIDENT_CONTEXT)
 
         assert result.empty_retrievals == ["conditioning"]
-        assert "No similar barrier failures found." in result.context_text
+        assert "No similar barriers found." in result.context_text
         assert "## Conditioning Barrier — Similar Failures" in result.context_text
         assert "Target text." in result.context_text
 

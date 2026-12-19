@@ -5,7 +5,7 @@
 ###############################################################################
 # Stage 1 — deps: deterministic npm install
 ###############################################################################
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ RUN npm ci --legacy-peer-deps
 ###############################################################################
 # Stage 2 — builder: next build with NEXT_PUBLIC_API_URL baked in
 ###############################################################################
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -38,7 +38,7 @@ RUN npm run build
 ###############################################################################
 # Stage 3 — runner: Next.js standalone
 ###############################################################################
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 

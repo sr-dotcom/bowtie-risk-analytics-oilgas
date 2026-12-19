@@ -19,7 +19,7 @@ The handover is "done" when all six conditions hold:
 1. **Tests pass on fresh clone** — `pytest` (backend) and `npm test` (frontend) meet gate numbers after `git clone` + `pip install -r requirements.txt` + artifact bootstrap (two commands; see DoD step 4 below). Gates: CI ≥540 backend, local ≥549 backend, ≥250 frontend (documented in `tests/README.md`). Two `test_demo_scenarios` builder-behaviour tests skip on fresh clone; all other tests pass.
 2. **No lint or type errors** — `ruff` clean and `mypy` clean (Python); TypeScript / ESLint clean (frontend).
 3. **README and CLAUDE.md current and accurate** — manual review by project lead at handover; no broken file references, no stale install commands, no contradictions with on-disk code.
-4. **Demo runs end-to-end on fresh clone** — `git clone && docker compose up` (or `docker compose -f deploy/docker-compose.server.yml up` for the single-container production path on port 8080) produces a working frontend at `localhost:80` with API reachable at `localhost:80/api/health`.
+4. **Demo runs end-to-end on fresh clone** — `git clone && docker compose up` produces a working frontend at `localhost:80` with API reachable at `localhost:80/api/health`.
 5. **Hosted demo green at handover moment OR fresh-clone fallback verified** — either `bowtie.gnsr.dev` is up and `/health` returns ok at handover, OR project lead has personally re-run condition 4 within 24 hours of handover.
 6. **HANDOVER.md and KNOWN_ISSUES.md generated and reviewed** — both docs read end-to-end by project lead before delivery.
 
@@ -91,8 +91,6 @@ Constraints that follow from the modeling approach and corpus, not bugs to be fi
 - **Production-grade observability** — structured logging exists; distributed tracing, drift monitoring, and runtime error capture (e.g., Sentry) are not installed.
 - **Real-time retraining or scheduled corpus refresh** — corpus is frozen at 156 incidents for M003. Pipeline is reproducible per `scripts/build_rag_v2.py` and `scripts/retrain_from_parquet.py`, but no scheduler.
 - **API rate limiting per-user / per-key** — single shared `BOWTIE_API_KEY` is the protection at API layer. Per-IP / per-key rate limiting deferred to before any public deployment.
-
-> **Operational note:** The webhook bearer token used by `.github/workflows/deploy.yml:trigger-deploy` (since removed) was visible in CLI session output during initial deploy. It was never committed to git (verified via `git log -S` history scan). Rotation is recommended for the project lead's own server but is not action-required for a receiver standing up their own infrastructure.
 
 # Recommendations for Cleanup
 

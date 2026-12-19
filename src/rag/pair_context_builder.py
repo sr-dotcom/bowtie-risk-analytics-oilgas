@@ -13,7 +13,7 @@ from src.rag.retriever import RetrievalResult
 
 logger = logging.getLogger(__name__)
 
-_NO_RESULTS_SENTINEL = "No similar barrier failures found."
+_NO_RESULTS_SENTINEL = "No similar barriers found."
 
 # ---------------------------------------------------------------------------
 # Domain filter — restrict retrieval to oil & gas incidents
@@ -302,9 +302,10 @@ def build_pair_context(
     else:
         target_body = target_result.context_text or _NO_RESULTS_SENTINEL
 
+    # Only the conditioning search filters on a failure flag, so only its heading says "Failures".
     context_text = (
         f"## Conditioning Barrier — Similar Failures\n\n{conditioning_body}\n\n"
-        f"## Target Barrier — Similar Failures\n\n{target_body}"
+        f"## Target Barrier — Similar Barriers\n\n{target_body}"
     )
 
     return PairContextResult(

@@ -8,7 +8,7 @@
       "value": 156,
       "source_file": "data/rag/v2/datasets/incident_documents.csv",
       "source_query": "import pandas as pd; print(len(pd.read_csv('data/rag/v2/datasets/incident_documents.csv')))",
-      "scope_description": "Unique incidents in the RAG v2 corpus. Used as denominator in Narrative Hero 'X of 156 comparable incidents' and in provenance strip Line 2. Not the training count: only 116 of them give training pairs (see m003_cascade_training_incidents).",
+      "scope_description": "Unique incidents in the RAG v2 corpus. Used in provenance strip Line 2. Not the training count: only 116 of them give training pairs (see m003_cascade_training_incidents).",
       "regeneration_status": "reproducible",
       "regeneration_note": "python scripts/build_rag_v2.py rebuilds corpus from cascading 156-incident set"
     },

@@ -453,7 +453,7 @@ This is the only place in the doc where the layout *responds to* viewport width 
 
 ## 9. Narrative hero (T2 spec)
 
-The product's front door. Composed client-side from cascading predictions + RAG evidence. Three sentences max.
+The product's front door. Composed client-side from cascading predictions. Three sentences max.
 
 - Position: top of the dashboard canvas, above the KPI cards
 - Width: full width of canvas (minus 24px padding)
@@ -474,12 +474,11 @@ When NOT to render the hero:
 The hero has two composition paths:
 
 **T2a — Template (default, always-on):**
-Client-side composition from cascading predictions + RAG stats already in state. Renders instantly on Analyze. Deterministic, testable, zero LLM cost. This is the baseline narrative the user always sees.
+Client-side composition from cascading predictions already in state. Renders instantly on Analyze. Deterministic, testable, zero LLM cost. This is the baseline narrative the user always sees.
 
 Composition logic:
 - Count barriers, count high-risk, identify top-1 by `average_cascading_probability`
-- Pull retrieval stats: `similarIncidentsCount` (count of RAG-retrieved evidence snippets for the selected target barrier), `totalRetrievedIncidents` (fixed constant = RAG corpus size = 156)
-- Template: "This scenario has {N} barriers defending against {top_event}. {high_risk_count} are high-risk. The weakest link is {top_barrier} — historical data shows similar barriers failed in {similar_incident_count} of {total_retrieved} comparable incidents."
+- Template: "This scenario has {N} barriers defending against {top_event}. {high_risk_count} are high-risk. The weakest link is {top_barrier}." It says nothing about past incidents: the search runs for the selected barrier, which need not be the weakest link, and it does not check whether the barriers in the reports failed
 - Edge cases documented in `NarrativeHero.tsx::composeNarrative`
 
 **T2b — Haiku synthesis (opt-in button):**

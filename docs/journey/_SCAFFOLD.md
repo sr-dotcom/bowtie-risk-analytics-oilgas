@@ -19,7 +19,7 @@ verdicts are locked into this scaffold. Phase 3b authoring begins from this stat
 | Q5 | BOWTIE_DIAGRAM_SPEC.md current? | File does not exist. Drop reference. Cite BowtieSVG.tsx + feat(diagram) commit history directly |
 | Q6 | deploy.yml — what does it do? | Verified: GHA builds + pushes to ghcr.io + fires webhook. Webhook is production trigger. SSH is manual fallback. continue-on-error: true is residual flag |
 | Q7 | Chapter order preference | Current order (Ch 3 cascade before Ch 5 RAG) confirmed. No reorder |
-| Q8 | D012 in lessons-learned | Skip D012 publicly. Chapter 8 focuses on engineering substance (D008 cascade pivot, D016 Branch C, RAG miss rate, LOC scope). D012 stays internal in DECISIONS.md |
+| Q8 | Focus of lessons-learned | Chapter 8 focuses on engineering substance (D008 cascade pivot, D016 Branch C, RAG miss rate, LOC scope) |
 
 ---
 
@@ -433,7 +433,6 @@ Prof. Ageenko reads for research process and engineering judgment.
   consequence types excluded by the LOC scope.
 - **Sources:**
   - `docs/decisions/DECISIONS.md` D008 (cascade pivot), D016/D019 (Branch C)
-    — D012 excluded per Q8 verdict
   - `docs/evaluation/EVALUATION.md` (RAG Top-1=0.30, 40% miss rate)
   - `docs/knowledge/KNOWLEDGE.md` (project-wide lessons M001–M003)
   - `docs/evidence/sprint/post-demo-fix-list.md` (known issues as of Apr 25)
