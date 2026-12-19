@@ -1,0 +1,160 @@
+# Multi-arch (amd64 + arm64) build of the API and frontend images. The live app
+# runs on an Oracle Ampere A1 server (arm64).
+# Each architecture builds NATIVELY on its own runner — no QEMU, which would make
+# the torch/faiss/xgboost compile step unusably slow. Per-arch builds are pushed
+# by digest, then a merge job assembles one multi-arch manifest per image.
+#
+# This is the only workflow that pushes these images: a second one would write
+# the same tags. It does not deploy: the server is updated by image digest.
+name: Multi-arch build
+
+on:
+  push:
+    branches:
+      - arm64-migration
+      - main
+  workflow_dispatch: {}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BASE: ghcr.io/sr-dotcom/bowtie-risk-analytics-oilgas
+
+jobs:
+  build:
+    name: build ${{ matrix.image.name }} (${{ matrix.platform.arch }})
+    runs-on: ${{ matrix.platform.runner }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - name: api
+            file: deploy/Dockerfile.api
+            suffix: -api
+            build_args: ""
+          - name: frontend
+            file: deploy/Dockerfile.frontend
+            suffix: -frontend
+            build_args: NEXT_PUBLIC_API_URL=https://bowtie-api.gnsr.dev
+        platform:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.image.file }}
+          platforms: linux/${{ matrix.platform.arch }}
+          build-args: ${{ matrix.image.build_args }}
+          provenance: false
+          outputs: >-
+            type=image,
+            name=${{ env.IMAGE_BASE }}${{ matrix.image.suffix }},
+            push-by-digest=true,
+            name-canonical=true,
+            push=true
+          cache-from: type=gha,scope=${{ matrix.image.name }}-${{ matrix.platform.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}-${{ matrix.platform.arch }}
+
+      - name: Export digest
+        run: |
+          mkdir -p /tmp/digests
+          digest='${{ steps.build.outputs.digest }}'
+          touch "/tmp/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.image.name }}-${{ matrix.platform.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: merge manifest (${{ matrix.image.name }})
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - name: api
+            suffix: -api
+          - name: frontend
+            suffix: -frontend
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-${{ matrix.image.name }}-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch manifest
+        working-directory: /tmp/digests
+        env:
+          IMAGE: ${{ env.IMAGE_BASE }}${{ matrix.image.suffix }}
+        run: |
+          set -eux
+          ls -1
+          # :latest is gated to main. The migration branch publishes :<sha> plus a
+          # :migration pointer, so the tag the home stack pulls from is never moved
+          # before cutover. Mission B deploys by immutable digest regardless.
+          TAGS="-t ${IMAGE}:${GITHUB_SHA}"
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            TAGS="${TAGS} -t ${IMAGE}:latest"
+          else
+            TAGS="${TAGS} -t ${IMAGE}:migration"
+          fi
+          docker buildx imagetools create ${TAGS} \
+            $(printf "${IMAGE}@sha256:%s " *)
+
+      - name: Verify manifest has both architectures
+        env:
+          IMAGE: ${{ env.IMAGE_BASE }}${{ matrix.image.suffix }}
+        run: |
+          set -eux
+          docker buildx imagetools inspect "${IMAGE}:${GITHUB_SHA}" --raw > manifest.json
+          cat manifest.json
+          # Parse with jq rather than grep: `--raw` is pretty-printed, so the
+          # bytes are `"architecture": "amd64"` (with a space) and a naive
+          # substring match false-negatives on a perfectly good manifest.
+          for arch in amd64 arm64; do
+            jq -e --arg a "${arch}" \
+              '[.manifests[].platform.architecture] | index($a) != null' \
+              manifest.json > /dev/null \
+              || { echo "MISSING ${arch} in ${IMAGE}:${GITHUB_SHA}" >&2; exit 1; }
+          done
+          echo "OK: ${IMAGE} manifest contains amd64 + arm64"
