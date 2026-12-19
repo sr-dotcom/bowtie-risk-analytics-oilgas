@@ -86,11 +86,11 @@ One limit remains. The folds keep reports apart, not accidents. One of the 116 r
 
 Training ran on both targets. y_fail_target results are above; y_hf_fail_target — predicting whether a barrier failed with human factor contribution — produced AUC 0.556 ± 0.118, with per-fold values including 0.401.
 
-D016 pre-declared three production-surface branches based on measured AUC; D019 tightened them to strict total-ordering with Branch C as catch-all. 0.556 activates Branch C: drop y_hf_fail from the API and UI surface, retain artifacts on disk. The decision required no post-hoc judgment — the measurement determined the outcome.
+The rule for this model came after that score, not before it. D016 gives the 0.556 result as its reason. It set three production-surface branches for a follow-up test that added PIF features (D018), and D019 then made them a strict total-ordering with Branch C as catch-all. The best variant in the follow-up test had a mean AUC of 0.680, but one fold scored 0.495, below the 0.55 floor of Branch B. That activated Branch C: drop y_hf_fail from the API and UI surface, retain artifacts on disk.
 
-The root cause is a sample-size ceiling. HF positives appear in 56 of the 156 incidents. After pairing, 46 of the 116 training incidents have one; the other 70 contribute only negative labels for this target. D018 re-introduced PIF features into the y_hf_fail training set as an additional test; generalization did not recover.
+The root cause is a sample-size ceiling. HF positives appear in 56 of the 156 incidents. After pairing, 46 of the 116 training incidents have one; the other 70 contribute only negative labels for this target.
 
-*Source grounds: `data/models/artifacts/xgb_cascade_y_hf_fail_metadata.json` (cv_mean=0.556171, cv_std=0.118248, per_fold=[0.765, 0.516, 0.401, 0.532, 0.567], s02b_branch="C"); `docs/decisions/DECISIONS.md` (D016: three-branch logic; D019: strict total-ordering, Branch C catch-all; D018: PIF re-introduction for y_hf_fail test)*
+*Source grounds: `data/models/artifacts/xgb_cascade_y_hf_fail_metadata.json` (cv_mean=0.556171, cv_std=0.118248, per_fold=[0.765, 0.516, 0.401, 0.532, 0.567], s02b_branch="C"); `docs/decisions/DECISIONS.md` (D016: three-branch logic; D019: strict total-ordering, Branch C catch-all; D018: PIF re-introduction for y_hf_fail test); commit `bb912c2` (scores of the follow-up test)*
 
 ## Risk threshold mapping (D006)
 
@@ -104,7 +104,7 @@ The model artifact carries a parallel risk_tier_thresholds field — {HIGH:0.66,
 
 ## What this chapter buys and what it doesn't
 
-Six things are now in place. Cascade framing is operationalized — each training row encodes a barrier pair, not a single barrier. The 18-feature contract is verified against source. GroupKFold CV with incident-grouped folds prevents barrier pairs from the same incident leaking across train and test. AUC 0.763 is reported with per-fold variance, including the lowest fold. y_hf_fail was measured against pre-declared branch logic and excluded, not abandoned. D006 thresholds are authoritative and the metadata-field drift is on record.
+Six things are now in place. Cascade framing is operationalized — each training row encodes a barrier pair, not a single barrier. The 18-feature contract is verified against source. GroupKFold CV with incident-grouped folds prevents barrier pairs from the same incident leaking across train and test. AUC 0.763 is reported with per-fold variance, including the lowest fold. y_hf_fail was measured, given a follow-up test with PIF features, and excluded by the D016 and D019 rule, not abandoned. D006 thresholds are authoritative and the metadata-field drift is on record.
 
 ## What this chapter buys
 
@@ -113,7 +113,7 @@ Six things are now in place. Cascade framing is operationalized — each trainin
 - GroupKFold CV with incident-grouped folds prevents leakage
 - AUC 0.763 reported with per-fold variance including 0.651
 - A logistic regression baseline on the same folds: 0.768, level with XGBoost
-- y_hf_fail excluded by pre-declared branch logic (D016 Branch C)
+- y_hf_fail excluded after a follow-up test, by a rule set after its first score (D016, D019 Branch C)
 - D006 thresholds authoritative; metadata drift recorded
 
 ## What this chapter doesn't buy
