@@ -68,9 +68,11 @@ describe('ProvenanceStrip — normal render', () => {
     expect(container.textContent).toContain('813')
   })
 
-  it('shows incident count from denominators registry (156)', () => {
+  it('shows 116 training reports on Line 1 and 156 retrieval incidents on Line 2', () => {
     const { container } = render(<ProvenanceStrip />)
-    expect(container.textContent).toContain('156')
+    // Two registry keys: m003_cascade_training_incidents and rag_corpus_incidents
+    expect(container.textContent).toContain('813 rows from 116 BSEE+CSB reports')
+    expect(container.textContent).toContain('1,161 barriers · 156 incidents')
   })
 
   it('shows barrier count formatted with thousands separator (1,161)', () => {

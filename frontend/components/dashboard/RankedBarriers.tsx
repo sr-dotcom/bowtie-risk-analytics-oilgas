@@ -27,12 +27,12 @@ const _p60 = riskThresholds.p60.toFixed(2)
 const _p80 = riskThresholds.p80.toFixed(2)
 const _aucMean = Number(getDenominatorValue('cascade_model_cv_auc_mean')).toFixed(2)
 const _aucStd = Number(getDenominatorValue('cascade_model_cv_auc_std')).toFixed(2)
-const _incidents = getDenominatorValue('rag_corpus_incidents')
+const _reports = getDenominatorValue('m003_cascade_training_incidents')
 const _pairRows = getDenominatorValue('m003_cascade_training_pair_rows')
 
 const RANKING_CRITERIA_TOOLTIP = [
   `Ranked by predicted failure probability from the M003 cascading XGBoost model`,
-  `trained on ${_incidents} BSEE+CSB incidents (${_pairRows} pair-feature rows).`,
+  `trained on ${_reports} BSEE+CSB reports (${_pairRows} pair-feature rows).`,
   ``,
   `Risk tiers per D006 thresholds:`,
   `  LOW    < ${_p60}`,

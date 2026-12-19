@@ -8,7 +8,7 @@
       "value": 156,
       "source_file": "data/rag/v2/datasets/incident_documents.csv",
       "source_query": "import pandas as pd; print(len(pd.read_csv('data/rag/v2/datasets/incident_documents.csv')))",
-      "scope_description": "Unique incidents in the RAG v2 corpus, which is also the M003 cascade model training set. Used as denominator in Narrative Hero 'X of 156 comparable incidents'.",
+      "scope_description": "Unique incidents in the RAG v2 corpus. Used as denominator in Narrative Hero 'X of 156 comparable incidents' and in provenance strip Line 2. Not the training count: only 116 of them give training pairs (see m003_cascade_training_incidents).",
       "regeneration_status": "reproducible",
       "regeneration_note": "python scripts/build_rag_v2.py rebuilds corpus from cascading 156-incident set"
     },
@@ -45,15 +45,24 @@
       "source_file": "data/models/artifacts/xgb_cascade_y_fail_metadata.json",
       "source_query": "import json; print(json.load(open('data/models/artifacts/xgb_cascade_y_fail_metadata.json'))['training_rows'])",
       "scope_description": "Pair-feature rows (one row per conditioning+target barrier pair) used to train the M003 cascade XGBoost model. Spec'd for provenance strip Line 1. The pair-feature matrix itself was ephemeral — not saved to disk. Current cascading_training.parquet has 530 single-barrier rows (different granularity). The base input CSV (data/models/cascading_input/barrier_model_dataset_base_v3.csv) has 552 rows.",
-      "regeneration_status": "ephemeral",
-      "regeneration_note": "pair_builder.py must be re-run to regenerate; will not produce 813 rows from current 552-row base CSV — model was trained on an earlier snapshot"
+      "regeneration_status": "reproducible",
+      "regeneration_note": "python scripts/cascade_baseline.py rebuilds the pairs in memory from the current 552-row base CSV and prints 813"
+    },
+    {
+      "key": "m003_cascade_training_incidents",
+      "value": 116,
+      "source_file": "data/evaluation/cascade_published_folds.csv",
+      "source_query": "import pandas as pd; print(len(pd.read_csv('data/evaluation/cascade_published_folds.csv')))",
+      "scope_description": "Reports that give the 813 training pairs of the M003 cascade model: 81 BSEE and 35 CSB. A pair needs two barriers of the same report, and one of them must have failed, so 40 of the 156 reports give none. Used in provenance strip Line 1, the Ranked Barriers tooltip, and the DashboardView training KPI and Assessment Basis block.",
+      "regeneration_status": "reproducible",
+      "regeneration_note": "python scripts/cascade_baseline.py rebuilds the pairs from the base CSV and prints 116 reports, 81 BSEE and 35 CSB"
     },
     {
       "key": "m003_cascade_current_parquet_rows",
       "value": 530,
       "source_file": "data/processed/cascading_training.parquet",
       "source_query": "import pandas as pd; print(len(pd.read_parquet('data/processed/cascading_training.parquet')))",
-      "scope_description": "Current single-barrier rows in cascading_training.parquet. 156 unique incidents. Same incident set as RAG corpus. Different from 813 (pair-feature rows) — different granularity, different snapshot.",
+      "scope_description": "Current single-barrier rows in cascading_training.parquet. 156 unique incidents. Same incident set as RAG corpus. Different from 813 (pair-feature rows) — different granularity, same data: the pairs are built from these rows.",
       "regeneration_status": "reproducible",
       "regeneration_note": "data_prep.py in src/modeling/cascading/ regenerates from cascading_input CSV"
     },
