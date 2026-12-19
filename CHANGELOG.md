@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 - The page image and the frontend tests run on Node.js 24. Version 20 has had no security fixes since April 2026
+- Dashboard corrected: the summary no longer says "similar barriers failed in 5 of 156 comparable incidents". The number came from the search for the barrier that the user had selected, and nothing checks whether those barriers failed. The Evidence tab lists the reports
 - Packages with critical or high security alerts updated, among them Next.js 16.4.6, vite 7.3.8 and nine pins in `requirements-api.txt`. The baseline scores and the retrieval results are the same as before
 - `main` now builds the API and frontend images for amd64 and arm64 (`.github/workflows/multiarch.yml`); the live app runs on an arm64 server
 - Removed `.github/workflows/deploy.yml`: it built amd64 images only, wrote the same tags, and its call to the old server did not work

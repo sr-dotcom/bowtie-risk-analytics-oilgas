@@ -26,9 +26,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-// Retrieval corpus — sourced from configs/denominators.json registry
-const RAG_INCIDENTS = getDenominatorValue('rag_corpus_incidents') as number            // 156
-// M003 cascade scope — same registry. Training sees only 116 of those 156 reports.
+// M003 cascade scope — sourced from configs/denominators.json registry
 const CASCADE_REPORTS = getDenominatorValue('m003_cascade_training_incidents') as number         // 116
 const CASCADE_PARQUET_ROWS = getDenominatorValue('m003_cascade_current_parquet_rows') as number  // 530
 const CASCADE_PAIR_ROWS = getDenominatorValue('m003_cascade_training_pair_rows') as number       // 813
@@ -127,7 +125,6 @@ export default function DashboardView() {
               highRiskCount={highRiskCount}
               topBarrier={heroTopBarrier}
               similarIncidentsCount={explanation?.unique_incident_count ?? 0}
-              totalRetrievedIncidents={RAG_INCIDENTS}
               hasAnalyzed={hasAnalyzed}
               shapTopFeatures={topBarrier?.top_reasons?.slice(0, 3) ?? []}
               evidenceSnippets={explanation?.evidence_snippets ?? []}

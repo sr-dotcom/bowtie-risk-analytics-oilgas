@@ -33,7 +33,6 @@ const BASE_PROPS: NarrativeHeroProps = {
   highRiskCount: 2,
   topBarrier: { name: 'Pressure Safety Valve', probability: 0.82 },
   similarIncidentsCount: 5,
-  totalRetrievedIncidents: 156,
   hasAnalyzed: true,
 }
 
@@ -71,11 +70,18 @@ describe('NarrativeHero — full template', () => {
     expect(screen.getByText('Pressure Safety Valve')).toBeTruthy()
   })
 
-  it('renders high-risk count and historical incident counts', () => {
+  it('renders high-risk count', () => {
     renderHero()
     expect(screen.getByText('2')).toBeTruthy()
-    expect(screen.getByText('5')).toBeTruthy()
-    expect(screen.getByText('156')).toBeTruthy()
+  })
+
+  it.each([0, 5])('names the weakest link and claims nothing about past incidents (%i found)', (found) => {
+    // The search returns the closest reports for the barrier that the user selected. That barrier
+    // need not be the weakest link, and nobody checks whether the barriers in the reports failed.
+    renderHero({ similarIncidentsCount: found })
+    const text = screen.getByTestId('narrative-hero').textContent
+    expect(text).toContain('The weakest link is Pressure Safety Valve.')
+    expect(text).not.toMatch(/incidents|historical/i)
   })
 })
 
@@ -86,13 +92,6 @@ describe('NarrativeHero — edge cases', () => {
       screen.getByText(/No barriers exceed the high-risk threshold/i),
     ).toBeTruthy()
     expect(screen.queryByText(/weakest link/i)).toBeNull()
-  })
-
-  it('handles similarIncidentsCount === 0 — shows no-comparable-incidents clause', () => {
-    renderHero({ similarIncidentsCount: 0 })
-    expect(
-      screen.getByText(/no directly comparable historical incidents were retrieved/i),
-    ).toBeTruthy()
   })
 
   it('handles totalBarriers === 0 — shows add-barriers message', () => {
@@ -116,15 +115,6 @@ describe('NarrativeHero — edge cases', () => {
     const longName = 'A'.repeat(200)
     renderHero({ topBarrier: { name: longName, probability: 0.9 } })
     expect(screen.getByText(longName)).toBeTruthy()
-  })
-
-  it('similarIncidentsCount=2 renders 2 — API-sourced unique_incident_count from ExplainCascadingResponse', () => {
-    // unique_incident_count is now computed server-side and passed via DashboardView as this prop.
-    // When 3 snippets come from 2 unique incidents, the API returns unique_incident_count=2.
-    renderHero({ similarIncidentsCount: 2, totalRetrievedIncidents: 156 })
-    const hero = screen.getByTestId('narrative-hero')
-    expect(hero.textContent).toMatch(/similar barriers failed in 2/)
-    expect(hero.textContent).not.toMatch(/similar barriers failed in 3/)
   })
 })
 
