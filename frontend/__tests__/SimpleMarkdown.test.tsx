@@ -139,10 +139,13 @@ ${result(1, 'sensors')}`
     const quote = screen.getByText('"Second quote on valves"')
     expect(quote.tagName).toBe('LI')
     expect(quote.parentElement?.children).toHaveLength(2) // both quotes are in one list
+    const paragraphs = [...container.querySelectorAll('p')].map((p) => p.textContent)
+    expect(paragraphs).toContain('Barrier: valves') // each bold label starts a new paragraph
   })
 
-  it('keeps a line that directly follows "---"', () => {
-    render(<SimpleMarkdown content={`---\nNext line`} />)
-    expect(screen.getByText('Next line').tagName).toBe('P')
+  it('keeps a line that directly follows a heading or "---"', () => {
+    render(<SimpleMarkdown content={`### Title\nFirst line\n\n---\nSecond line`} />)
+    expect(screen.getByText('First line').tagName).toBe('P')
+    expect(screen.getByText('Second line').tagName).toBe('P')
   })
 })

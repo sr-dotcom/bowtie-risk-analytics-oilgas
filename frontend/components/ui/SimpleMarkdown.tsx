@@ -8,14 +8,16 @@ interface SimpleMarkdownProps {
 }
 
 /**
- * Lightweight inline markdown renderer. Handles 4 constructs:
- * 1. \n\n paragraph breaks → <p> elements
- * 2. **text** → <strong> inline
+ * Lightweight markdown renderer, without an external library. Handles 5 constructs:
+ * 1. "# ", "## ", "### " → <h2>, <h3>, <h4>
+ * 2. "---" → <hr>
  * 3. Lines starting with "- " or "* " → <ul><li>
- * 4. Plain text → single <p>
+ * 4. Any other text → <p>
+ * 5. **text** → <strong> inline
  *
- * Single \n within a paragraph is treated as a space (not <br>).
- * No external markdown library required.
+ * Blank lines separate blocks. A heading, a "---" and a line that starts with a bold label
+ * ("**Role:** ...") are always blocks of their own, also without blank lines around them.
+ * Any other single \n in a paragraph is treated as a space (not <br>).
  */
 
 function renderInline(text: string): React.ReactNode[] {
@@ -42,10 +44,10 @@ function renderBlock(block: string, blockIdx: number): React.ReactElement | null
   // Headings: ### → <h4>, ## → <h3>, # → <h2> (most-specific first)
   const firstLine = lines[0].trimEnd()
   if (/^### /.test(firstLine)) {
-    return <h4 key={blockIdx}>{firstLine.replace(/^### /, '')}</h4>
+    return <h4 key={blockIdx} className="mt-3 font-semibold">{firstLine.replace(/^### /, '')}</h4>
   }
   if (/^## /.test(firstLine)) {
-    return <h3 key={blockIdx}>{firstLine.replace(/^## /, '')}</h3>
+    return <h3 key={blockIdx} className="mt-4 font-semibold">{firstLine.replace(/^## /, '')}</h3>
   }
   if (/^# /.test(firstLine)) {
     return <h2 key={blockIdx}>{firstLine.replace(/^# /, '')}</h2>
@@ -60,7 +62,7 @@ function renderBlock(block: string, blockIdx: number): React.ReactElement | null
       .filter((l) => l.trim() !== '')
       .map((l) => l.replace(/^[-*] /, ''))
     return (
-      <ul key={blockIdx}>
+      <ul key={blockIdx} className="list-disc pl-5">
         {items.map((item, i) => (
           <li key={i}>{renderInline(item)}</li>
         ))}
@@ -78,9 +80,9 @@ export default function SimpleMarkdown({ content, className }: SimpleMarkdownPro
     return null
   }
 
-  // A heading, a rule or a list is a block of its own, also when no blank line is around it
+  // Put blank lines around every heading, every "---" and every line that starts with a bold label
   const blocks = content
-    .replace(/^(?:#{1,3} .*|---[ \t]*|[-*] .*(?:\n[-*] .*)*)$/gm, '\n\n$&\n\n')
+    .replace(/^(?:#{1,3} .*|---[ \t]*|\*\*[^*\n]+:\*\*.*)$/gm, '\n\n$&\n\n')
     .split(/\n\n+/)
   const rendered = blocks
     .map((block, idx) => renderBlock(block, idx))
