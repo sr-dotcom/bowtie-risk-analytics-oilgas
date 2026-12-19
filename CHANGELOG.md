@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-- Evidence tab and side panel corrected: they show every line of the search results, with clear headings and one detail per line. Before, the page left out the barrier, its status and the quotes of every result, and most of the result headings
+- Evidence tab and side panel corrected: they show every line of the evidence text from the API, with clear headings and one detail per line. Before, the page left out the barrier, its status and the quotes of every result, and most of the result headings
 - The page image (`deploy/Dockerfile.frontend`) and the frontend tests run on Node.js 24. Version 20 has had no security fixes since April 2026
 - Dashboard corrected: the summary no longer says "similar barriers failed in 5 of 156 comparable incidents". The number came from the search for the barrier that the user had selected, and nothing checks whether those barriers failed. The Evidence tab lists the reports, and its heading now says "Similar Barriers" instead of "Similar Failures"
 - README corrected: evidence comes from the 113 BSEE reports, because the oil and gas filter removes the 43 CSB reports, and the AI summary is switched off in the live app
