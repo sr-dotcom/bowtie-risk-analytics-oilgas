@@ -9,7 +9,7 @@ The production serving chain is::
 ``cloudflared`` runs in the host network namespace, so by the time a request
 reaches Traefik the TCP peer is the Docker bridge gateway, and Traefik writes
 that gateway address into ``X-Forwarded-For``. The result is that *every* client
-collapses to a single address (observed in production as ``10.0.1.1``). Keying a
+collapses to a single address (for example ``172.18.0.1``). Keying a
 rate limiter on that value means one scanner rate-limits every real user, and
 access logs attribute all traffic to the gateway.
 
@@ -44,7 +44,7 @@ import os
 
 __all__ = ["client_ip", "trusted_networks"]
 
-# Loopback + RFC1918. Docker bridges (172.16/12), the Coolify network (10/8) and
+# Loopback + RFC1918. Docker bridges (172.16/12), other Docker networks (10/8) and
 # typical LAN ranges (192.168/16) all fall inside these.
 _DEFAULT_TRUSTED_CIDRS = (
     "127.0.0.0/8",
