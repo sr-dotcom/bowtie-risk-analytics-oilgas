@@ -24,7 +24,7 @@ Both document sets are embedded with `all-mpnet-base-v2` (768 dimensions). Vecto
 
 A model trained on a broad incident corpus learns failure patterns that transfer across configurations. Retrieval is held to a different standard: when an incident appears as evidence for a prediction, it has to come from the same population the model was trained against.
 
-The v1 corpus spanned 526 incidents and 3,253 barriers. The v2 corpus narrows to 156 incidents and 1,161 barriers — precisely the training set encoded in `cascading_training.parquet`. The narrowing is deliberate (D017): `scripts/build_rag_v2.py` reads the parquet at build time and applies the incident ID filter directly to corpus construction.
+The v1 corpus spanned 526 incidents and 3,253 barriers. The v2 corpus narrows to 156 incidents and 1,161 barriers — precisely the incidents in `cascading_training.parquet`. 40 of them give no training pairs (Chapter 2), so they can appear as evidence although the model did not learn from them. The narrowing is deliberate (D017): `scripts/build_rag_v2.py` reads the parquet at build time and applies the incident ID filter directly to corpus construction.
 
 Corpus scoping is the first line of domain alignment; the same principle requires a second enforcement at query time, described in Section 5.
 
@@ -102,7 +102,7 @@ The empirical finding with the larger consequence is the miss rate: 20 of 50 que
 
 ## What this chapter buys and what it doesn't
 
-Five things are now in place. The retrieval and synthesis layers are architecturally separated — deterministic recall on one side, LLM generation on the other — making each independently testable. The two-index pipeline enforces dual relevance through the Stage 3 intersection: a result must independently match both barrier and incident queries. The v2 corpus is scoped to the 156-incident training set, aligning retrieval evidence with the model's training population. A post-retrieval domain filter confines results to oil-and-gas prior art, failing open on unknown agencies. The reranker decision was made against a pre-declared threshold, not post-hoc.
+Five things are now in place. The retrieval and synthesis layers are architecturally separated — deterministic recall on one side, LLM generation on the other — making each independently testable. The two-index pipeline enforces dual relevance through the Stage 3 intersection: a result must independently match both barrier and incident queries. The v2 corpus is scoped to the 156 incidents in the training table, 116 of which reach the model's training pairs, aligning retrieval evidence with the model's training population. A post-retrieval domain filter confines results to oil-and-gas prior art, failing open on unknown agencies. The reranker decision was made against a pre-declared threshold, not post-hoc.
 
 The 40% miss rate is an open constraint; corpus expansion is the recall path, logged in the post-deployment fix list. The +3.1% MRR result is bounded by the current ~1,200-barrier corpus; reranker conclusions are corpus-size-gated.
 
@@ -112,7 +112,7 @@ The 40% miss rate is an open constraint; corpus expansion is the recall path, lo
 
 - Retrieval-synthesis architectural separation; each layer independently testable.
 - Two-index pipeline with Stage 3 dual-relevance gate.
-- v2 corpus scoped to 156-incident model training set.
+- v2 corpus scoped to the 156 incidents in the training table; 116 of them give training pairs.
 - Post-retrieval domain filter; fails open on unknown agencies.
 - Reranker decision against a pre-declared threshold, not post-hoc.
 

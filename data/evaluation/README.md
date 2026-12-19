@@ -4,7 +4,7 @@ Held-out evaluation artifacts for the cascading model and RAG retrieval. Tracked
 
 Contents:
 
-- Cascading-model CV fold predictions and AUC summaries (`y_fail` and `y_hf_fail` targets)
+- `cascade_published_folds.csv`: the test fold (1 to 5) of each of the 116 training reports in the published cross-validation. Rebuilt in December 2026 with scikit-learn 1.8.0, numpy 2.4.4 and xgboost 3.2.0 on Linux; XGBoost on these folds gives the exact per-fold scores saved in `data/models/artifacts/xgb_cascade_*_metadata.json`. `scripts/cascade_baseline.py` reads it.
 - RAG retrieval evaluation set: queries, expected incident IDs, recall@k traces
 - SHAP feature-importance snapshots used in journey chapters
 

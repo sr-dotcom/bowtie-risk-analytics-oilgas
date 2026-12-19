@@ -10,12 +10,27 @@ A machine-learning system that predicts process safety barrier failure in oil & 
 
 Given a bowtie diagram describing a hazardous scenario (a top event, its threats, its barriers, its consequences), the system:
 
-1. **Predicts which barriers are most likely to fail** using a cascading XGBoost model trained on 156 historical incidents.
+1. **Predicts which barriers are most likely to fail** using a cascading XGBoost model trained on 116 federal accident reports: 81 from BSEE and 35 from the CSB.
 2. **Explains each prediction** with SHAP feature attributions over 18 pair-features.
-3. **Retrieves similar historical incidents** via a hybrid 4-stage RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
+3. **Retrieves similar historical incidents** from 156 reports in four stages: embedding search over barriers, embedding search over incidents, keeping the barriers whose incident is in both results, and ranking with Reciprocal Rank Fusion (RRF).
 4. **Surfaces investigator findings** — real recommendations from BSEE and CSB reports.
 
 Interactive bowtie diagram; click a barrier to drill into risk factors and evidence.
+
+---
+
+## How good is the model
+
+The score is AUC over five folds. All training pairs from one report stay in the same fold, so no report is in both training and test.
+
+| Model | AUC, mean ± standard deviation over the five folds |
+|---|---|
+| XGBoost (the deployed model) | 0.763 ± 0.066 |
+| Logistic regression (baseline) | 0.768 ± 0.099 |
+
+The two are level, so the signal is in the features, not in the choice of model. `python scripts/cascade_baseline.py` scores both on the published folds. XGBoost moves by a few thousandths between library versions.
+
+**Known limit:** the split keeps reports apart, but not every accident. One of the 116 reports is a CSB safety study that retells six accidents. Three of them (ITC, KMCO and Philadelphia Energy Solutions) also have their own report in the training data, and the split put the study in a different fold from all three. These four reports give 45 of the 813 training pairs.
 
 ---
 
@@ -48,10 +63,10 @@ The system was built in stages. Each chapter documents one decision boundary —
 
 ## Architecture
 
-- **Backend:** FastAPI (Python 3.12+) — cascading prediction endpoints, hybrid RAG retrieval
+- **Backend:** FastAPI (Python 3.12+) — cascading prediction endpoints, RAG retrieval
 - **Frontend:** Next.js 16 + React + TypeScript — interactive bowtie diagram, dashboard, drill-down panel
 - **ML:** XGBoost cascading model with SHAP explainability
-- **Retrieval:** SentenceTransformers embeddings + FAISS + 4-stage hybrid pipeline
+- **Retrieval:** SentenceTransformers embeddings + two FAISS indexes (barriers and incidents), joined with RRF. There is no keyword search, and the optional reranker is off in the app
 - **LLM:** Claude Haiku for RAG narrative synthesis
 
 See CLAUDE.md for deeper technical details and the decision register for the design decision log.

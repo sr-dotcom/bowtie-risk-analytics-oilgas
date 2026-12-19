@@ -126,7 +126,7 @@ These constraints follow from the corpus and the modeling approach. They are fix
 
 ### 4.1 Loss-of-Containment scope is the corpus, not the universe
 
-Training corpus: 156 BSEE + CSB incident investigations, US-regulatory record. The system does not generalize to non-LOC top events (toxic release, mechanical failure outside containment) or to non-US incident reporting regimes. The LOC scoping rationale is explained in `docs/journey/01-the-problem.md` and `02-corpus-design.md`.
+Training corpus: 116 BSEE + CSB reports, US-regulatory record. The system does not generalize to non-LOC top events (toxic release, mechanical failure outside containment) or to non-US incident reporting regimes. The LOC scoping rationale is explained in `docs/journey/01-the-problem.md` and `02-corpus-design.md`.
 
 ### 4.2 Fidel Comment #55 (process safety domain evaluator review) — 5-category barrier taxonomy — deferred
 

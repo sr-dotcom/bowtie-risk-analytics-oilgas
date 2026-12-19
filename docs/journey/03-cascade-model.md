@@ -72,11 +72,15 @@ scale_pos_weight = (1−pos_rate)/pos_rate is computed independently for each CV
 
 Five-fold CV on y_fail_target produced AUC 0.763 ± 0.066. Per-fold values: 0.854, 0.756, 0.792, 0.651, 0.762. The 0.651 fold is the lowest — the other four cluster between 0.756 and 0.854. It is reported directly rather than absorbed into the std summary.
 
-The variance has a structural explanation. GroupKFold assigns all pairs from a given incident to one fold; uneven incident-type distribution across folds is unavoidable at 156 incidents. A fold drawing a higher proportion of atypical incidents — unusual threat configurations, rare CCPS categories — tests a different incident population than the training set. That is the mechanism; it is expected, not evidence of instability.
+The variance has a structural explanation. GroupKFold assigns all pairs from a given incident to one fold; uneven incident-type distribution across folds is unavoidable at 116 incidents. A fold drawing a higher proportion of atypical incidents — unusual threat configurations, rare CCPS categories — tests a different incident population than the training set. That is the mechanism; it is expected, not evidence of instability.
 
 The mini-gate required mean AUC ≥ 0.70 and every fold ≥ 0.60. All five folds clear 0.60 and all are well above random (0.5); the mean is 0.763. The gate passed.
 
-*Source grounds: `data/models/artifacts/xgb_cascade_y_fail_metadata.json` (cv_scores: mean=0.763012, std=0.066120, per_fold=[0.854336, 0.756277, 0.791978, 0.650613, 0.761857]); `src/modeling/cascading/mini_gate.py` (_AUC_MEAN_THRESHOLD=0.70, _AUC_FOLD_FLOOR=0.60)*
+A simple model does as well. Logistic regression with the same 18 features on the same five folds gives AUC 0.768 ± 0.099 (per fold: 0.860, 0.833, 0.753, 0.583, 0.809). The signal is in the pair features, not in the choice of model. `scripts/cascade_baseline.py` prints both scores. It reads the folds from a file, because GroupKFold orders incidents with the same number of pairs differently on other library versions and other processors, and the scores move with the folds.
+
+One limit remains. The folds keep reports apart, not accidents. One of the 116 reports (`csb-safety-study-remote-isolation-of-process-equipment`) is a CSB safety study that retells six accidents, and three of them have their own report in the training data: ITC, KMCO and Philadelphia Energy Solutions. The study is in fold 2, ITC in fold 1, and the other two in fold 4. So when the model was tested on one of these reports, it had trained on another account of the same accident. The four reports give 45 of the 813 pairs.
+
+*Source grounds: `data/models/artifacts/xgb_cascade_y_fail_metadata.json` (cv_scores: mean=0.763012, std=0.066120, per_fold=[0.854336, 0.756277, 0.791978, 0.650613, 0.761857]); `src/modeling/cascading/mini_gate.py` (_AUC_MEAN_THRESHOLD=0.70, _AUC_FOLD_FLOOR=0.60); `scripts/cascade_baseline.py` (logistic regression); `data/evaluation/cascade_published_folds.csv` (fold of each incident)*
 
 ## The y_hf_fail decision (D016 Branch C)
 
@@ -84,7 +88,7 @@ Training ran on both targets. y_fail_target results are above; y_hf_fail_target 
 
 D016 pre-declared three production-surface branches based on measured AUC; D019 tightened them to strict total-ordering with Branch C as catch-all. 0.556 activates Branch C: drop y_hf_fail from the API and UI surface, retain artifacts on disk. The decision required no post-hoc judgment — the measurement determined the outcome.
 
-The root cause is a sample-size ceiling. HF positives appear in 56 of 156 incidents; the remaining 100 contribute only negative labels for this target. D018 re-introduced PIF features into the y_hf_fail training set as an additional test; generalization did not recover.
+The root cause is a sample-size ceiling. HF positives appear in 56 of the 156 incidents. After pairing, 46 of the 116 training incidents have one; the other 70 contribute only negative labels for this target. D018 re-introduced PIF features into the y_hf_fail training set as an additional test; generalization did not recover.
 
 *Source grounds: `data/models/artifacts/xgb_cascade_y_hf_fail_metadata.json` (cv_mean=0.556171, cv_std=0.118248, per_fold=[0.765, 0.516, 0.401, 0.532, 0.567], s02b_branch="C"); `docs/decisions/DECISIONS.md` (D016: three-branch logic; D019: strict total-ordering, Branch C catch-all; D018: PIF re-introduction for y_hf_fail test)*
 
@@ -108,10 +112,12 @@ Six things are now in place. Cascade framing is operationalized — each trainin
 - 18-feature pair contract verified against pair_builder.py
 - GroupKFold CV with incident-grouped folds prevents leakage
 - AUC 0.763 reported with per-fold variance including 0.651
+- A logistic regression baseline on the same folds: 0.768, level with XGBoost
 - y_hf_fail excluded by pre-declared branch logic (D016 Branch C)
 - D006 thresholds authoritative; metadata drift recorded
 
 ## What this chapter doesn't buy
 
 - Whether 813 pairs generalize to unseen incident configurations — logged
+- A split by accident: one CSB safety study retells three accidents that have their own report
 - Whether 4 threat-class flags proxy the inference threat landscape — not evaluated

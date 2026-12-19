@@ -2,7 +2,7 @@
 
 The cascading XGBoost model: pair-feature construction, training pipeline, prediction, and SHAP explanations.
 
-The model predicts barrier-failure probability conditioned on the failure state of upstream barriers in the same pathway, rather than treating each barrier independently. Pair features (18 of them) encode upstream-downstream relationships drawn from the 156-incident training set.
+The model predicts barrier-failure probability conditioned on the failure state of upstream barriers in the same pathway, rather than treating each barrier independently. Pair features (18 of them) encode upstream-downstream relationships drawn from 813 training pairs, which come from 116 reports (81 BSEE, 35 CSB).
 
 Key entry points:
 

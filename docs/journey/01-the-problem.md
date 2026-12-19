@@ -22,7 +22,7 @@ Scoping to Loss of Containment is a precision choice. A single top event type gi
 
 Without that constraint, barrier vocabulary fragments. A pressure relief device fails differently than a procedural administrative control, and structural features — type, line of defense, pathway position — only carry signal when the underlying scenarios share enough topology to make comparison valid.
 
-The cascading corpus here is 813 pair-feature training rows from 156 BSEE+CSB incident investigations (530 single-barrier rows before the prevention→mitigation cross-join).
+The cascading corpus here is 813 pair-feature training rows from 116 BSEE+CSB reports (530 single-barrier rows from 156 reports before the cross-join).
 
 ## Prevention, mitigation, and line of defense as structural features
 
@@ -91,13 +91,13 @@ A single-barrier failure probability treats each barrier as independent. In a Lo
 
 Cascade framing (Khakzad 2013, 2018) addresses this directly. One barrier is designated as failed at inference; the model produces failure-conditioned risk estimates for every other barrier in the scenario. The question changes: not "how likely is this barrier to fail," but "how likely is it to fail given that another has already failed."
 
-The 813 training pairs encode this relationship across 156 incidents — each pair representing the failure-conditioned risk of one target barrier given another barrier's collapse.
+The 813 training pairs encode this relationship across 116 incidents — each pair representing the failure-conditioned risk of one target barrier given another barrier's collapse.
 
 ## What this chapter establishes — and what it defers
 
 The vocabulary is now in place: prevention and mitigation as causal direction, line of defense as depth, CCPS barrier type as the categorical anchor, and pair-feature cascade framing as the predictive structure. The chapters that follow build on each element in sequence.
 
-Two questions this chapter explicitly defers: whether 813 training pairs from 156 incidents is sufficient volume for the generalization the model claims, and whether the BSEE+CSB corpus captures the LOC incident distribution broadly rather than the US-regulatory reporting record. Chapter 3 addresses the first through GroupKFold cross-validation and per-fold variance. Chapter 2 addresses the second through corpus design decisions.
+Two questions this chapter explicitly defers: whether 813 training pairs from 116 incidents is sufficient volume for the generalization the model claims, and whether the BSEE+CSB corpus captures the LOC incident distribution broadly rather than the US-regulatory reporting record. Chapter 3 addresses the first through GroupKFold cross-validation and per-fold variance. Chapter 2 addresses the second through corpus design decisions.
 
 The framing is tractable. Whether the evidence supports it is the argument that follows.
 
