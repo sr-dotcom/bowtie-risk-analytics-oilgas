@@ -82,6 +82,8 @@ Not every incident in the 739-incident V2.3 corpus is suitable for pair-feature 
 
 Two drops reduce the 552 to training-eligible rows: 22 where lod_industry_standard="Other", and 1 where lod_numeric=99. The milestone description expected 529 rows after these drops; the actual pipeline produced 530, with one row satisfying both drop conditions simultaneously. A pair-feature cross-join across the 530 single-barrier rows produces 813 training pairs — the figure recorded as training_rows in xgb_cascade_y_fail_metadata.json.
 
+Only 116 of the 156 incidents reach those pairs: 81 from BSEE and 35 from the CSB. A pair needs two barriers, and one of them must have failed. Of the other 40 incidents, 15 have a single barrier and 25 have no failed barrier.
+
 *Source grounds: `data/models/cascading_input/barrier_model_dataset_base_v3.csv` (552 rows / 156 incidents); `data/processed/cascading_training.parquet` (530 rows, materialized post-drop training set); `data/models/artifacts/xgb_cascade_y_fail_metadata.json` (training_rows: 813); `docs/decisions/DECISIONS.md` (D010); `docs/references/M003_MILESTONE_DESCRIPTION.md` (529 expected); `docs/knowledge/KNOWLEDGE.md` (530 actual)*
 
 ## What this chapter buys and what it doesn't
@@ -94,7 +96,7 @@ Five things are now in place. Public BSEE and CSB investigation reports supply t
 - Two-pass extraction with quality-gated model escalation
 - Schema V2.3 as the single validated data contract across consumers
 - Two coexisting LoD systems for different pipeline stages
-- The 156-incident cascading subset and its 552 → 530 → 813 lineage
+- The 156-incident cascading subset and its 552 → 530 → 813 lineage; 116 of the incidents reach the 813 pairs
 
 ## What this chapter doesn't buy
 

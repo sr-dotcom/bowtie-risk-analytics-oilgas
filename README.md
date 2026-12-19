@@ -10,7 +10,7 @@ A machine-learning system that predicts process safety barrier failure in oil & 
 
 Given a bowtie diagram describing a hazardous scenario (a top event, its threats, its barriers, its consequences), the system:
 
-1. **Predicts which barriers are most likely to fail** using a cascading XGBoost model trained on 156 historical incidents.
+1. **Predicts which barriers are most likely to fail** using a cascading XGBoost model trained on 116 federal accident reports: 81 from BSEE and 35 from the CSB.
 2. **Explains each prediction** with SHAP feature attributions over 18 pair-features.
 3. **Retrieves similar historical incidents** via a hybrid 4-stage RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
 4. **Surfaces investigator findings** — real recommendations from BSEE and CSB reports.

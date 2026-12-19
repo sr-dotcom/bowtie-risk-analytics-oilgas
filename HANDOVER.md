@@ -8,7 +8,7 @@
 
 # Project Summary
 
-Bowtie Risk Analytics is a machine-learning system that predicts process safety barrier failure in oil and gas Loss-of-Containment scenarios, grounded in 156 real incident investigations from the US Bureau of Safety and Environmental Enforcement (BSEE) and the US Chemical Safety Board (CSB). Given a bowtie diagram describing a hazardous scenario — a top event, its threats, its barriers, its consequences — the system predicts which barriers are most likely to fail using a cascading XGBoost model, explains each prediction with SHAP feature attributions, and surfaces similar historical incidents via a 4-stage hybrid RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
+Bowtie Risk Analytics is a machine-learning system that predicts process safety barrier failure in oil and gas Loss-of-Containment scenarios, trained on 116 accident reports: 81 from the US Bureau of Safety and Environmental Enforcement (BSEE) and 35 from the US Chemical Safety Board (CSB). Given a bowtie diagram describing a hazardous scenario — a top event, its threats, its barriers, its consequences — the system predicts which barriers are most likely to fail using a cascading XGBoost model, explains each prediction with SHAP feature attributions, and surfaces similar historical incidents via a 4-stage hybrid RAG pipeline (BM25 + dense embeddings + reranking + RRF fusion).
 
 Built as a UNC Charlotte MS practicum project (graduation May 2026); demoed Apr 27, 2026 to academic supervisor and process safety domain expert evaluator. Currently being prepared for handoff to Todus Advisors for review and potential AWS-platform extension.
 
@@ -86,7 +86,7 @@ These are findings the audit flagged that were rejected after triage as not requ
 
 Constraints that follow from the modeling approach and corpus, not bugs to be fixed:
 
-- **Loss of Containment scope only** — training corpus is 156 BSEE + CSB incidents, US-regulatory record. System does not generalize to non-LOC top events (e.g., toxic release, mechanical failure outside containment) or non-US incident reporting regimes.
+- **Loss of Containment scope only** — training corpus is 116 BSEE + CSB reports, US-regulatory record. System does not generalize to non-LOC top events (e.g., toxic release, mechanical failure outside containment) or non-US incident reporting regimes.
 - **Domain expertise applied through review, not embodied in code** — CCPS taxonomy mapping, threshold calibration, and corpus scope are enforced by code; their domain meaning lives in `docs/decisions/DECISIONS.md` and review by Fidel Ilizastigui Perez. A maintainer without process-safety context can make changes the code cannot flag as domain-incorrect.
 - **High availability, multi-region, staged rollout** — single self-hosted server with explicit single-point-of-failure per D007. Local Docker Compose fallback documented.
 - **Production-grade observability** — structured logging exists; distributed tracing, drift monitoring, and runtime error capture (e.g., Sentry) are not installed.
