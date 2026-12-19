@@ -8,7 +8,7 @@ For system-wide context, architecture, and the full handover, see the root [`../
 
 ## Stack
 
-- Next.js 16.2.3 (App Router)
+- Next.js 16.4.6 (App Router)
 - React 19
 - TypeScript (strict)
 - Tailwind CSS

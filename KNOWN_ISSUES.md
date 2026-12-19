@@ -112,11 +112,11 @@ GHA builds and publishes the images, and nothing deploys them. The live app chan
 
 ---
 
-### 3.8 vite path-traversal CVE in `.map` handling (dev-only)
+### 3.8 vite security alerts (dev-only): fixed 2026-12-18
 
-GHSA-4w7w-66w2-5vf9 — `vite <=6.4.1` exposes `.map` files via path traversal in optimized-deps handling. **Dev-server only**: production builds and runtime are unaffected. Surfaced as a residual after the B.2 npm audit cleanup (postcss + esbuild CVEs cleared via `package.json` overrides; this one remains because the fix requires bumping `@vitejs/plugin-react@4.7.0` off `vite@5`, cascading peer-dep upgrades with uncertain breakage).
+`frontend/package.json` now asks for `vite ^7.3.8`, which fixes GHSA-4w7w-66w2-5vf9 and the later vite alerts. vitest and `@vitejs/plugin-react@4.7.0` share this one copy. The plugin did not need an upgrade, because 4.7.0 already accepts vite 6 and 7.
 
-A future maintainer running `npm run dev` should be aware. When `@vitejs/plugin-react` ships a `vite@6+`-compatible release, re-evaluate.
+Only vitest uses vite. `npm run dev` starts Next.js, and the Docker image does not contain vite.
 
 ## 4. Domain and data caveats
 
@@ -203,7 +203,7 @@ Between the demo (`v1.0-apr27-demo`, commit `592bfa9`) and this handover, 14 cle
 - **Observability** (B.4): structured-logging discipline applied to 5 silent hot-path modules + traceback-preserving `logger.exception` in 4 ingestion/corpus exception handlers.
 - **Fresh-clone fix** (B.3): cascading training input CSV (`barrier_model_dataset_base_v3.csv`, 552 rows BSEE+CSB-derived) now tracked in git per Patrick's OK to publish.
 - **Type tightening + test-skip surfacing** (B.7): `lifespan_override` precise typing + pytest fixture warns at session start when cascade ML artifacts absent.
-- **CVE clearance** (B.2): 6 of 7 npm audit findings cleared via `package.json` overrides + `vitest` major-version upgrade. 1 remaining dev-only CVE (vite path-traversal) deferred per §3.8 above.
+- **CVE clearance** (B.2): 6 of 7 npm audit findings cleared via `package.json` overrides + `vitest` major-version upgrade. 1 remaining dev-only CVE (vite path-traversal) deferred then and fixed since (§3.8).
 - **Doc consistency** (D.5, Phase 4): Python 3.12 + Next.js 16 references aligned across README/CLAUDE/CONTRIBUTING; current test counts updated; dead-link plan-file references annotated as local-only.
 
 Net: 626 backend tests passing, 250 frontend tests passing. No production code paths changed beyond documentation and observability additions; the Phase 3 work is entirely receiver-quality improvements over the demo tag.

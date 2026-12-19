@@ -50,7 +50,7 @@ const STUB_BARRIERS: Barrier[] = [
     barrier_family: 'pressure_relief',
     line_of_defense: '1',
     barrierRole: 'preventive',
-    riskLevel: 'MEDIUM',
+    riskLevel: 'amber',
   },
   {
     id: 'B-002',
@@ -60,7 +60,7 @@ const STUB_BARRIERS: Barrier[] = [
     barrier_family: 'shutdown',
     line_of_defense: '2',
     barrierRole: 'mitigative',
-    riskLevel: 'LOW',
+    riskLevel: 'green',
   },
 ]
 

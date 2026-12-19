@@ -127,7 +127,7 @@ Then resolve:
 - `archive/legacy_quarantine/`: revisit once (1)–(3) above are done. Decision DEFERRED.
 - `archive/2026-04-20-project-root-cleanup/`: if grep is clean → `git mv` to `docs/archive/project-root-cleanup-2026-04-20/`.
 - `data/models/cascading_input/`: revisit once (6)–(8) above are done. Decision DEFERRED — risk is fresh-clone breakage if pipeline expects this path and gitignore swallows it.
-- **DEFERRED**: `vite <=6.4.1` path-traversal CVE (GHSA-4w7w-66w2-5vf9) in optimized-deps `.map` handling — dev-server only, not in production runtime. Surfaced as a remaining moderate after B.2 cleared the postcss + esbuild chains via `package.json` overrides. Fix requires bumping `@vitejs/plugin-react@4.7.0` off `vite@5`, which cascades peer-dep upgrades with uncertain breakage. Production builds and runtime are unaffected. Scope: when `@vitejs/plugin-react` ships a vite-6-compatible release, re-evaluate.
+- **FIXED 2026-12-18**: the dev-only `vite` path-traversal CVE (GHSA-4w7w-66w2-5vf9). See `KNOWN_ISSUES.md` §3.8.
 
 **Batch 3 — doc updates:**
 - Add a paragraph to `data/README.md` documenting `risk_thresholds.json` canonical-vs-training-output relationship per D006.
