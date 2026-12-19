@@ -49,7 +49,7 @@ docker compose -f deploy/docker-compose.server.yml up -d
 
 **Live demo:** `https://bowtie.gnsr.dev`
 
-**How it works:** An Oracle Ampere A1 server (arm64) runs per-service containers. Requests go from Cloudflare through its tunnel to Traefik, which passes them to the right container (`src/api/client_ip.py` describes this chain). There is no nginx in this topology. Cloudflare handles TLS termination.
+**How it works:** An Oracle Ampere A1 server (arm64) runs per-service containers. Requests go from Cloudflare through its tunnel to a reverse proxy, which passes them to the right container (`src/api/client_ip.py` describes this chain). There is no nginx in this topology. Cloudflare handles TLS termination.
 
 **Images:** built by `deploy/Dockerfile.api` and `deploy/Dockerfile.frontend` (pushed via GHA `multiarch.yml`).
 
