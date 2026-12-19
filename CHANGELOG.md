@@ -13,6 +13,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Logistic regression baseline for the cascade model on the published folds: `scripts/cascade_baseline.py`, with the folds in `data/evaluation/cascade_published_folds.csv`
 - README states a limit of the split: one CSB safety study retells three accidents that have their own report in the training data
 - Docs corrected: 116 of the 156 reports reach training (81 BSEE, 35 CSB), and retrieval has no BM25 and no reranking in the app
+- Dashboard corrected: it says that the model was trained on 116 reports, not 156, and the footer says "embedding search" instead of "hybrid RAG"
+- Chapter 3 corrected: the rule for the second model came after its first score, not before it
 
 ---
 
