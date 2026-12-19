@@ -34,6 +34,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
+from src.api.client_ip import client_ip
 from src.api.schemas import (
     AprioriRule,
     AprioriRulesResponse,
@@ -253,6 +254,38 @@ def create_app(
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key"],
     )
+
+    # -----------------------------------------------------------------------
+    # Access logging keyed on the real client IP
+    #
+    # Serving chain: Cloudflare edge -> cloudflared -> Traefik -> this app.
+    # cloudflared runs in the host network namespace, so the TCP peer here is
+    # the Docker gateway and uvicorn's own access log attributes every request
+    # to that single address. client_ip() walks the trusted-proxy chain
+    # (CF-Connecting-IP, else first untrusted X-Forwarded-For hop, else peer)
+    # and only believes those headers when the peer is itself a trusted proxy.
+    #
+    # This API has no application-level rate limiter, so the resolved address is
+    # used for attribution only. Rate limiting is expected to land at the
+    # Cloudflare edge; see MIGRATION_PREFLIGHT.md open items.
+    # -----------------------------------------------------------------------
+
+    @app.middleware("http")
+    async def access_log_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
+        ip = client_ip(
+            request.client.host if request.client else None,
+            request.headers,
+        )
+        request.state.client_ip = ip
+        response = await call_next(request)
+        logger.info(
+            "access | ip=%s method=%s path=%s status=%s",
+            ip,
+            request.method,
+            request.url.path,
+            response.status_code,
+        )
+        return response
 
     # -----------------------------------------------------------------------
     # GET /predict — 410 Gone (migrated to /predict-cascading)
