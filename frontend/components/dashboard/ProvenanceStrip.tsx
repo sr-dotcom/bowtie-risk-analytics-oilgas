@@ -53,7 +53,7 @@ export default function ProvenanceStrip() {
 
       {/* Line 2 — evidence provenance (UI-CONTEXT.md §10) */}
       <div>
-        Evidence: hybrid RAG · {barriersDisplay} barriers · {incidents} incidents · 4-stage
+        Evidence: embedding search · {barriersDisplay} barriers · {incidents} incidents · 4-stage
         retrieval
         {!ragLoaded && (
           <span className="text-[#E74C3C] ml-2">⚠ RAG not loaded</span>

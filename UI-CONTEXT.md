@@ -512,7 +512,7 @@ Predictions: XGBoost cascade · 813 rows from 116 BSEE+CSB reports · 5-fold CV 
 
 Line 2 (evidence provenance):
 ```
-Evidence: hybrid RAG · 1,161 barriers · 156 incidents · 4-stage retrieval
+Evidence: embedding search · 1,161 barriers · 156 incidents · 4-stage retrieval
 ```
 
 ### Source-agency distribution (factual reference, not displayed in chrome)
@@ -658,4 +658,4 @@ Workflow per brief:
 - v2.2: closed 13 gaps from v2.1 red-team — verified all data-truth numbers against disk artifacts; resolved 530-vs-813 row discrepancy (model metadata is the truth, not latest parquet); documented BSEE 113 / CSB 43 incident split; resolved D006-vs-cascade-metadata threshold conflict (D006 wins by code, metadata field unused); added viewport sizing rules with sidebar auto-collapse on drill-down; added S05b changes grandfathering; fixed K001 cross-doc coupling; explicitly scoped Tailwind allowlist to chip-style elements only (standalone text-color utilities go through tokens)
 - v2.3: T1 soul pass execution — added expanded row panel pattern, model/variant KPI card rule (one accent family), dial/gauge indicator pattern (no alpha overlays on large elements), status dot pattern, disabled state opacity clarification. Swap map holes from v2.2 brief resolved inline during T1 execution.
 - v2.4: T2a ships template-path narrative hero. §9 amended with T2a/T2b composition split — template always-on, Haiku synthesis behind opt-in button (T2b).
-- v2.5: factual corrections to §10 — the model was trained on 116 reports (BSEE 81 / CSB 35), not 156 incidents, and the 813 training rows come from the same data as the 530-row parquet, not from an older snapshot (corrects v2.2)
+- v2.5: factual corrections to §10 — the model was trained on 116 reports (BSEE 81 / CSB 35), not 156 incidents, and the 813 training rows come from the same data as the 530-row parquet, not from an older snapshot (corrects v2.2). Line 2 says "embedding search", because `src/rag/retriever.py` searches two embedding indexes and has no keyword search

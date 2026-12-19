@@ -43,7 +43,7 @@ describe('ProvenanceStrip — loading state', () => {
     mockUseHealth.mockReturnValue({ health: null, loading: true, error: null })
     const { container } = render(<ProvenanceStrip />)
     expect(container.textContent).not.toContain('XGBoost cascade')
-    expect(container.textContent).not.toContain('hybrid RAG')
+    expect(container.textContent).not.toContain('embedding search')
   })
 })
 
@@ -59,7 +59,7 @@ describe('ProvenanceStrip — normal render', () => {
 
   it('renders Line 2 evidence provenance text', () => {
     const { container } = render(<ProvenanceStrip />)
-    expect(container.textContent).toContain('hybrid RAG')
+    expect(container.textContent).toContain('Evidence: embedding search')
   })
 
   it('shows training pair row count from denominators registry (813)', () => {
